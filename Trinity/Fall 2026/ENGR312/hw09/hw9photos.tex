@@ -1,0 +1,46 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{float,amsmath}
+\usepackage{graphicx,xcolor,fancyhdr,titlesec,caption}
+
+\definecolor{charcoal}{HTML}{2B2B2B}
+\definecolor{midgray}{HTML}{5A5A5A}
+\color{charcoal}
+
+\titleformat{\section}{\large\bfseries}{}{0pt}{}[\vspace{-0.6ex}\textcolor{midgray}{\rule{\linewidth}{0.4pt}}]
+\titlespacing*{\section}{0pt}{1.5ex}{1.2ex}
+\captionsetup{font=small,labelfont=bf}
+
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\textcolor{midgray}{ENGR 312 --- HW 9 MATLAB}}
+\fancyfoot[R]{\small\textcolor{midgray}{\thepage}}
+
+\begin{document}
+
+\noindent{\Large\bfseries ENGR 312 --- Homework 9: MATLAB Code and Plots}\\[0.3ex]
+{\small\textcolor{midgray}{Sean Balbale }
+
+\section{Problem 3(b)}
+\begin{figure}[H]\centering
+    \includegraphics[width=0.95\linewidth]{p3bcode.png}
+    \caption{MATLAB code for Problem 3(b): \texttt{step(tf(25,[1 6 25])), grid on}}
+\end{figure}
+\begin{figure}[H]\centering
+    \includegraphics[width=0.68\linewidth]{p3bgraph.png}
+    \caption{Unit step response of $T(s)=\dfrac{25}{s^2+6s+25}$ ($\zeta=0.6$, $\omega_n=5$ rad/s)}
+\end{figure}
+
+\clearpage
+\section{Problem 4}
+\begin{figure}[H]\centering
+    \includegraphics[width=0.95\linewidth]{p4code.png}
+    \caption{MATLAB code for Problem 4: $K=4.691$, $K_t=0.02065$}
+\end{figure}
+\begin{figure}[H]\centering
+    \includegraphics[width=0.68\linewidth]{p4graph.png}
+    \caption{Unit step response of $T(s)=\dfrac{25K}{s^2+(5+500K_t)s+25K}$ with $K=4.691$, $K_t=0.02065$}
+\end{figure}
+
+\end{document}
