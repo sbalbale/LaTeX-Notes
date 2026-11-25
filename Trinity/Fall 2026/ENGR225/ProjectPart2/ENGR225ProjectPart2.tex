@@ -11,7 +11,7 @@
 \usepackage{amssymb}
 \usepackage{enumitem}
 \usepackage{xcolor}
-\usepackage{listings}
+\usepackage{minted}
 \usepackage{caption}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=blue}
@@ -24,26 +24,8 @@
 \AtBeginDocument{\setlength{\abovedisplayskip}{12pt}\setlength{\belowdisplayskip}{12pt}}
 
 \definecolor{codebg}{HTML}{F6F6F4}
-\definecolor{codekw}{HTML}{1F4E79}
-\definecolor{codestr}{HTML}{3A6B35}
-\definecolor{codecom}{HTML}{6E6E6E}
-\definecolor{codenum}{HTML}{8A8A8A}
-\lstdefinestyle{py}{
-  language=Python,
-  basicstyle=\ttfamily\footnotesize\color{black!85},
-  keywordstyle=\color{codekw}\bfseries,
-  keywordstyle=[2]\color{codekw},
-  morekeywords=[2]{np,True,False,None,self},
-  stringstyle=\color{codestr},
-  commentstyle=\color{codecom}\itshape,
-  numbers=left, numberstyle=\tiny\color{codenum}, numbersep=8pt,
-  backgroundcolor=\color{codebg},
-  frame=single, rulecolor=\color{black!20}, framesep=6pt, xleftmargin=16pt, framexleftmargin=14pt,
-  breaklines=true, breakatwhitespace=true, postbreak=\mbox{\textcolor{codenum}{$\hookrightarrow$}\space},
-  columns=fullflexible, keepspaces=true, showstringspaces=false, tabsize=4,
-  upquote=true
-}
-\lstset{style=py}
+\setminted{style=friendly, bgcolor=codebg, fontsize=\footnotesize, linenos,
+  numbersep=8pt, breaklines, breakanywhere=false, tabsize=4, xleftmargin=16pt}
 
 \newcommand{\kN}[1]{\SI{#1}{kN}}
 
@@ -376,6 +358,6 @@ Two 5-panel Warren through trusses, \SI{6}{m} deep, carry \SI{96.98}{kN/m} each.
 
 \texttt{truss\_solver.py} writes $\sum F_x = 0$ and $\sum F_y = 0$ at every joint as $A\mathbf{f} = \mathbf{b}$, solves it, and runs the sweep in Table~\ref{tab:sweep}.
 
-\lstinputlisting{truss_solver.py}
+\inputminted{python}{truss_solver.py}
 
 \end{document}
