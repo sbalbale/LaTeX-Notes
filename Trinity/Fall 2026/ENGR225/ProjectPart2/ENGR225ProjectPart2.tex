@@ -1,0 +1,393 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=blue}
+\captionsetup{font=small}
+\setlist{itemsep=5pt, topsep=6pt}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{2.2ex plus 1ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{2ex plus 1ex}{0.6ex}
+\titleformat*{\subsection}{\normalsize\bfseries}
+\AtBeginDocument{\setlength{\abovedisplayskip}{12pt}\setlength{\belowdisplayskip}{12pt}}
+
+\lstset{language=Python, basicstyle=\ttfamily\scriptsize, breaklines=true,
+  commentstyle=\color{black!60}\itshape, keywordstyle=\bfseries, frame=lines,
+  columns=fullflexible, showstringspaces=false}
+
+\newcommand{\kN}[1]{\SI{#1}{kN}}
+
+\begin{document}
+
+% =========================================================
+% COVERSHEET
+% =========================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\LARGE \bfseries ENGR 225: Mechanics 1} \\[0.3cm]
+    {\Large Homework Coversheet} \\[0.3cm]
+    {\large Assoc.\ Prof.\ Clayton Byers} \\[2cm]
+
+    \begin{flushleft}
+        \Large
+        \textbf{NAME:} \underline{Sean Balbale\hspace{7.3cm}} \\[1cm]
+        \textbf{DATE:} \underline{2 December 2026\hspace{6.6cm}} \\[1cm]
+        \textbf{ASSIGNMENT:} \underline{Design Project, Part 2\hspace{4cm}} \\[2cm]
+    \end{flushleft}
+
+    \large
+    \textbf{Level of involvement of AI, LLMs, or related tools in the completion of this assignment:}
+
+    \vspace{1cm}
+
+    \begin{flushleft}
+        \Large
+        $\square$ \quad None \\[0.7cm]
+        $\square$ \quad Minor \\[0.7cm]
+        $\blacksquare$ \quad Major \\[0.7cm]
+        $\square$ \quad Extensive \\[1.5cm]
+    \end{flushleft}
+
+    \normalsize
+    \textit{Mark the box that applies (e.g., replace $\square$ with $\blacksquare$, or type an X beside it, before compiling/printing). Your disclosure does not affect your grade -- it keeps you accountable for the work you are doing.}
+\end{titlepage}
+
+\setlength{\parskip}{0.7\baselineskip}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{10pt}
+\linespread{1.1}\selectfont
+
+% =========================================================
+% REPORT
+% =========================================================
+\begin{center}
+  {\Large\bfseries ENGR 225 Design Project, Part 2: Truss Design}\\[0.4em]
+  Sean Balbale \hfill Assigned: 9 Nov 2026 \hfill Due: 2 Dec 2026
+\end{center}
+
+\section{Objective}
+
+The objective of Part 2 is to design the truss that carries the Part 1 roadway across the \SI{60}{m} canyon. The specific goals are:
+\begin{itemize}
+  \item To set the truss loading from the Part 1 deck and a full-traffic condition.
+  \item To pick a truss geometry that meets the beam constraints (\SI{14}{m} maximum length, \kN{8000} maximum axial force) at the lowest beam cost.
+  \item To solve for the force in every member and identify the largest one.
+  \item To state the total beam cost.
+\end{itemize}
+
+\section{Assumptions}
+
+\begin{enumerate}[label=\textbf{A\arabic*.}, leftmargin=*, itemsep=8pt]
+  \item \textbf{Deck.} The deck is the Part 1 roadway: \SI{474}{yd^3} of concrete (slab and barriers), \SI{84580}{lb} of rebar, and \SI{548700}{lb} of HMA over a \SI{196.9}{ft} (\SI{60}{m}) span \cite{part1}. Plain concrete is taken at \SI{145}{lb/ft^3}; reinforced concrete is normally \SI{150}{lb/ft^3}, with the extra \SI{5}{lb/ft^3} covering the steel \cite{adot}. Since Part 1 already counted the rebar, I used \SI{145}{lb/ft^3} and added the rebar weight directly.
+  \item \textbf{Full traffic.} The worst case for passenger cars is all four lanes stopped bumper-to-bumper over the whole span. Stopped traffic packs the most cars onto the deck, and with the cars stationary there is no dynamic impact to add. I used the HCM default jam density of \SI{190}{cars} per lane-mile \cite{hcm, toolbox}. Moving traffic at capacity is only about \SI{45}{cars} per lane-mile \cite{hcm}, so stopped traffic governs.
+  \item \textbf{Cars.} The average new U.S.\ light-duty vehicle in model year 2024 weighed \SI{4354}{lb} with a footprint of \SI{51.5}{ft^2} \cite{epa}. I rounded up to \SI{4500}{lb} per car to cover occupants and cargo. Jam density sets the space each car takes up: $5280/190 = \SI{27.8}{ft}$ (\SI{8.47}{m}) front bumper to front bumper, which includes the car length and the gap. Trucks are excluded since the bridge is specified for passenger cars.
+  \item \textbf{Load distribution along the span.} The deck and traffic act as a uniform line load. The deck rests on floor beams at the bottom-chord panel points (through truss, like Fig.~1a of the assignment), so each interior bottom joint takes the load from one panel length and each end joint takes half a panel. The floor beams themselves are not designed.
+  \item \textbf{Number of trusses.} Two identical trusses, one on each side of the deck. The cross-section in Fig.~\ref{fig:section} is symmetric about the median barrier, so each truss carries exactly half of the deck and half of the traffic.
+  \item \textbf{Clearance.} With the roadway between the trusses, the top chord and its lateral bracing have to clear traffic. Freeways require \SI{16}{ft} (\SI{4.9}{m}) of vertical clearance \cite{fhwa_clear}. I set a minimum truss depth of $h = \SI{6}{m}$ to leave about \SI{1.1}{m} for the floor system below the road surface and the overhead bracing.
+  \item \textbf{Analysis.} 2D, pin-jointed, statically determinate truss with a pin at the left end and a roller at the right end and no intermediate supports. The beam self-weight is neglected, as allowed in the assignment. All members are two-force members; tension is positive.
+\end{enumerate}
+
+\section{Loads}
+
+\paragraph{Dead load} Using the Part 1 quantities \cite{part1}:
+\begin{align*}
+W_\text{conc} &= (474\ \text{yd}^3)(27\ \text{ft}^3/\text{yd}^3)(145\ \text{lb/ft}^3) = (12{,}796\ \text{ft}^3)(145\ \text{lb/ft}^3) = 1{,}855{,}400\ \text{lb}\\
+W_D &= W_\text{conc} + W_\text{rebar} + W_\text{HMA} = 1{,}855{,}400 + 84{,}580 + 548{,}700 = 2{,}488{,}700\ \text{lb} = \kN{11070}\\
+w_D &= \frac{\kN{11070}}{\SI{60}{m}} = \SI{184.5}{kN/m}
+\end{align*}
+
+\paragraph{Traffic load} Four lanes at one \SI{4500}{lb} car per \SI{27.8}{ft}:
+\begin{align*}
+w_T = 4\left(\frac{\SI{4500}{lb}}{\SI{27.79}{ft}}\right) = \SI{647.7}{lb/ft} = \SI{9.45}{kN/m}
+\end{align*}
+That is about 7 cars per lane and 28 cars on the bridge. Traffic is only 5\% of the total load; the deck dominates.
+
+\paragraph{Load per truss} Splitting equally between the two trusses (A5):
+\begin{align*}
+w = \frac{w_D + w_T}{2} = \frac{184.5 + 9.45}{2} = \SI{96.98}{kN/m} \quad (\SI{92.25}{kN/m}\ \text{dead} + \SI{4.73}{kN/m}\ \text{traffic})
+\end{align*}
+With \SI{12}{m} panels (Section~\ref{sec:design}), the bottom-chord joint loads are
+\begin{align*}
+P &= w\,(\SI{12}{m}) = \kN{1163.7} \quad (\kN{1107.0}\ \text{dead} + \kN{56.7}\ \text{traffic}) \quad \text{at L1--L4}\\
+P/2 &= \kN{581.9} \quad \text{at L0 and L5}
+\end{align*}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_section.pdf}
+  \caption{Cross-section (Part 1 roadway) between the two trusses. Each truss carries half of the deck and traffic, $w = \SI{96.98}{kN/m}$.}
+  \label{fig:section}
+\end{figure}
+
+\section{Truss Selection}\label{sec:design}
+
+\paragraph{Sizing} For a simply supported span, the chord forces are roughly the bending moment divided by the depth. With the per-truss load,
+\begin{align*}
+F_\text{chord} \approx \frac{w L^2}{8 h} = \frac{(\SI{96.98}{kN/m})(\SI{60}{m})^2}{8h} \le \kN{8000} \quad\Rightarrow\quad h \ge \SI{5.46}{m}
+\end{align*}
+so the \SI{6}{m} clearance depth (A6) already satisfies the force limit. A deeper truss lowers the chord forces but lengthens every web member, so beam cost rises with $h$. The cheapest design is therefore the shallowest one that passes both checks.
+
+\paragraph{Sweep} I solved Pratt, Howe, and Warren trusses for every panel count that keeps panels at or under \SI{14}{m}, starting at $h = \SI{6}{m}$ and stepping up by \SI{0.25}{m} until a design met both limits (code in Appendix~\ref{app:code}). Every geometry passed at $h = \SI{6}{m}$. The cheapest results:
+
+\begin{table}[H]
+  \centering
+  \caption{Lowest-cost designs meeting all constraints ($h = \SI{6}{m}$, two trusses).}
+  \label{tab:sweep}
+  \begin{tabular}{lcccc}
+    \toprule
+    Type & Panels $N$ & Peak $|F|$ (kN) & Beam length (m) & Cost \\
+    \midrule
+    \textbf{Warren} & \textbf{5} & \textbf{6,982} & \textbf{385.7} & \textbf{\$38,571} \\
+    Pratt  & 6 & 7,273 & 400.0 & \$39,994 \\
+    Howe   & 6 & 7,273 & 400.0 & \$39,994 \\
+    Warren & 6 & 7,273 & 407.5 & \$40,745 \\
+    Warren & 7 & 7,125 & 429.3 & \$42,931 \\
+    Pratt  & 8 & 7,273 & 447.5 & \$44,767 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Selected design} A 5-panel Warren truss: \SI{12}{m} panels, $h = \SI{6}{m}$, so every diagonal is at \ang{45} and $\sqrt{6^2+6^2} = \SI{8.49}{m}$ long. The bottom chord has six joints (L0--L5) that carry the floor beams, and the top chord has five joints (U0--U4) at the panel midpoints. It has 19 members and 11 joints: $m + r = 19 + 3 = 22 = 2j$, so it is statically determinate. The longest member is \SI{12}{m}, under the \SI{14}{m} limit.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_truss_loads.pdf}
+  \caption{Selected design: one of two identical Warren trusses. Pin at L0, roller at L5. Each \kN{1164} joint load is \kN{1107} of deck plus \kN{57} of traffic; the \kN{582} end loads pass straight into the supports.}
+  \label{fig:design}
+\end{figure}
+
+\section{Rejected Alternative}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_alt_pratt.pdf}
+  \caption{Rejected alternative: 6-panel Pratt truss, \SI{10}{m} panels, $h = \SI{6}{m}$, same loading (\kN{970} at L1--L5). Member forces in kN.}
+  \label{fig:alt}
+\end{figure}
+
+The 6-panel Pratt truss (Fig.~\ref{fig:alt}) is the usual choice for a through truss and was my starting point. I rejected it for three reasons from the analysis:
+\begin{enumerate}
+  \item \textbf{More steel.} It needs \SI{400.0}{m} of beams against \SI{385.7}{m} for the Warren, \$1,423 (3.7\%) more. The verticals and the longer \SI{11.66}{m} diagonals cost more than the extra top-chord panel saves.
+  \item \textbf{Higher peak force.} Its top chord at midspan carries \kN{7273} in compression (91\% of the limit) against \kN{6982} (87\%) for the Warren. With an even panel count, the Pratt has a joint at midspan, so its chord force reaches the full $wL^2/8h$. The 5-panel Warren has no load at midspan; the moment is flat between L2 and L3 at a value 4\% lower.
+  \item \textbf{More pieces.} 21 members and 12 joints against 19 and 11, so more pinned connections to fabricate.
+\end{enumerate}
+The Pratt is a valid design, and its diagonals are in tension (the reason Pratts are popular in steel), but it loses on cost and on margin.
+
+\section{Member Forces}
+
+\paragraph{Reactions} Taking the full load on one truss, $\sum F_x = 0$ gives $A_x = 0$. By symmetry, or $\sum M_{L0} = 0$:
+\begin{align*}
+A_y = B_y = \tfrac{1}{2}\,w L = \tfrac{1}{2}(\SI{96.98}{kN/m})(\SI{60}{m}) = \kN{2909.4}
+\end{align*}
+The \kN{581.9} end load sits on the support joint, so the net upward force the members at L0 have to balance is $A_y - P/2 = \kN{2327.5} = 2P$.
+
+\paragraph{Method of joints} Every diagonal is at \ang{45}, so each diagonal contributes $F/\sqrt{2}$ in both $x$ and $y$. I assumed every member is in tension (pulling away from the joint); a negative answer means compression. The joints are solved left to right, picking each one so that it has only two unknowns.
+
+\subsection*{Joint L0}
+
+Members: L0--U0 (up and to the right) and L0--L1 (to the right). External forces: the reaction $A_y$ up and the end load $P/2$ down.
+
+$\sum F_y = 0$:
+\begin{align*}
+& A_y - \frac{P}{2} + \frac{1}{\sqrt2}F_{L0U0} = 0 \\
+\Rightarrow\quad & F_{L0U0} = -\sqrt2\left(A_y - \frac{P}{2}\right) = -\sqrt2\,(2P) \\
+\Rightarrow\quad & F_{L0U0} = -2\sqrt2\,P = \boxed{\kN{3291.6}\ \text{(C)}}
+\end{align*}
+
+$\sum F_x = 0$:
+\begin{align*}
+& F_{L0L1} + \frac{1}{\sqrt2}F_{L0U0} = 0 \\
+\Rightarrow\quad & F_{L0L1} = -\frac{1}{\sqrt2}\left(-2\sqrt2\,P\right) \\
+\Rightarrow\quad & F_{L0L1} = 2P = \boxed{\kN{2327.5}\ \text{(T)}}
+\end{align*}
+
+\subsection*{Joint U0}
+
+Members: L0--U0 (down and to the left), U0--L1 (down and to the right), and U0--U1 (to the right). No external load.
+
+$\sum F_y = 0$:
+\begin{align*}
+& -\frac{1}{\sqrt2}F_{L0U0} - \frac{1}{\sqrt2}F_{U0L1} = 0 \\
+\Rightarrow\quad & F_{U0L1} = -F_{L0U0} \\
+\Rightarrow\quad & F_{U0L1} = 2\sqrt2\,P = \boxed{\kN{3291.6}\ \text{(T)}}
+\end{align*}
+
+$\sum F_x = 0$:
+\begin{align*}
+& -\frac{1}{\sqrt2}F_{L0U0} + \frac{1}{\sqrt2}F_{U0L1} + F_{U0U1} = 0 \\
+\Rightarrow\quad & F_{U0U1} = \frac{1}{\sqrt2}\left(F_{L0U0} - F_{U0L1}\right) = \frac{1}{\sqrt2}\left(-2\sqrt2\,P - 2\sqrt2\,P\right) \\
+\Rightarrow\quad & F_{U0U1} = -4P = \boxed{\kN{4655.0}\ \text{(C)}}
+\end{align*}
+
+\subsection*{Joint L1}
+
+Members: L0--L1 (to the left), U0--L1 (up and to the left), L1--U1 (up and to the right), and L1--L2 (to the right). External force: the joint load $P$ down.
+
+$\sum F_y = 0$:
+\begin{align*}
+& \frac{1}{\sqrt2}F_{U0L1} + \frac{1}{\sqrt2}F_{L1U1} - P = 0 \\
+\Rightarrow\quad & F_{L1U1} = \sqrt2\,P - F_{U0L1} = \sqrt2\,P - 2\sqrt2\,P \\
+\Rightarrow\quad & F_{L1U1} = -\sqrt2\,P = \boxed{\kN{1645.8}\ \text{(C)}}
+\end{align*}
+
+$\sum F_x = 0$:
+\begin{align*}
+& -F_{L0L1} - \frac{1}{\sqrt2}F_{U0L1} + \frac{1}{\sqrt2}F_{L1U1} + F_{L1L2} = 0 \\
+\Rightarrow\quad & F_{L1L2} = F_{L0L1} + \frac{1}{\sqrt2}F_{U0L1} - \frac{1}{\sqrt2}F_{L1U1} = 2P + 2P + P \\
+\Rightarrow\quad & F_{L1L2} = 5P = \boxed{\kN{5818.7}\ \text{(T)}}
+\end{align*}
+
+\subsection*{Joint U1}
+
+Members: L1--U1 (down and to the left), U0--U1 (to the left), U1--L2 (down and to the right), and U1--U2 (to the right). No external load.
+
+$\sum F_y = 0$:
+\begin{align*}
+& -\frac{1}{\sqrt2}F_{L1U1} - \frac{1}{\sqrt2}F_{U1L2} = 0 \\
+\Rightarrow\quad & F_{U1L2} = -F_{L1U1} \\
+\Rightarrow\quad & F_{U1L2} = \sqrt2\,P = \boxed{\kN{1645.8}\ \text{(T)}}
+\end{align*}
+
+$\sum F_x = 0$:
+\begin{align*}
+& -F_{U0U1} - \frac{1}{\sqrt2}F_{L1U1} + \frac{1}{\sqrt2}F_{U1L2} + F_{U1U2} = 0 \\
+\Rightarrow\quad & F_{U1U2} = F_{U0U1} + \frac{1}{\sqrt2}F_{L1U1} - \frac{1}{\sqrt2}F_{U1L2} = -4P - P - P \\
+\Rightarrow\quad & F_{U1U2} = -6P = \boxed{\kN{6982.5}\ \text{(C)}}
+\end{align*}
+
+\subsection*{Joint L2}
+
+Members: L1--L2 (to the left), U1--L2 (up and to the left), L2--U2 (up and to the right), and L2--L3 (to the right). External force: the joint load $P$ down.
+
+$\sum F_y = 0$:
+\begin{align*}
+& \frac{1}{\sqrt2}F_{U1L2} + \frac{1}{\sqrt2}F_{L2U2} - P = 0 \\
+\Rightarrow\quad & F_{L2U2} = \sqrt2\,P - F_{U1L2} = \sqrt2\,P - \sqrt2\,P \\
+\Rightarrow\quad & F_{L2U2} = \boxed{0}
+\end{align*}
+
+$\sum F_x = 0$:
+\begin{align*}
+& -F_{L1L2} - \frac{1}{\sqrt2}F_{U1L2} + \frac{1}{\sqrt2}F_{L2U2} + F_{L2L3} = 0 \\
+\Rightarrow\quad & F_{L2L3} = F_{L1L2} + \frac{1}{\sqrt2}F_{U1L2} - \frac{1}{\sqrt2}F_{L2U2} = 5P + P - 0 \\
+\Rightarrow\quad & F_{L2L3} = 6P = \boxed{\kN{6982.5}\ \text{(T)}}
+\end{align*}
+
+\subsection*{Joint U2 (check)}
+
+The truss and its loading are symmetric about midspan, so $F_{U2L3} = F_{L2U2} = 0$ and $F_{U2U3} = F_{U1U2}$. Both equations at U2 should then balance on their own:
+
+\begin{align*}
+\textstyle\sum F_y &= -\tfrac{1}{\sqrt2}(0) - \tfrac{1}{\sqrt2}(0) = 0 \\[4pt]
+\textstyle\sum F_x &= -F_{U1U2} + F_{U2U3} = 6P - 6P = 0
+\end{align*}
+
+U2 balances, which confirms the left-half results. The right half (L3--L5, U3--U4) mirrors the left. The solver in Appendix~\ref{app:code} writes the same 22 joint equations for all 11 joints as one matrix system and returns the same values.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_truss_forces.pdf}
+  \caption{Member forces in kN under full dead load and full traffic.}
+  \label{fig:forces}
+\end{figure}
+
+\paragraph{Partial traffic} Full traffic gives the largest chord forces, but a web member can be worse with traffic on only part of the span. The solver applies the traffic load one joint at a time and keeps only the joints that increase each member's force (the right-hand column of Table~\ref{tab:forces}). The changes are small because traffic is 5\% of the load: the L1--U1 type diagonals rise by \kN{16}, and the two midspan diagonals, zero under symmetric load, see up to \kN{48} in either tension or compression. No member changes which limit governs.
+
+\begin{table}[H]
+  \centering
+  \caption{Force in each member of one truss (kN). ``Envelope'' is the largest magnitude with traffic placed anywhere on the span.}
+  \label{tab:forces}
+  \begin{tabular}{lcrrrcr}
+    \toprule
+    Member & Length (m) & Dead & Traffic & Total & T/C & Envelope $|F|$ \\
+    \midrule
+    L0--L1 & 12.00 & 2,214 & 113 & 2,327 & T & 2,327 \\
+    L1--L2 & 12.00 & 5,535 & 284 & 5,819 & T & 5,819 \\
+    L2--L3 & 12.00 & 6,642 & 340 & 6,982 & T & 6,982 \\
+    L3--L4 & 12.00 & 5,535 & 284 & 5,819 & T & 5,819 \\
+    L4--L5 & 12.00 & 2,214 & 113 & 2,327 & T & 2,327 \\
+    U0--U1 & 12.00 & -4,428 & -227 & -4,655 & C & 4,655 \\
+    U1--U2 & 12.00 & -6,642 & -340 & -6,982 & C & 6,982 \\
+    U2--U3 & 12.00 & -6,642 & -340 & -6,982 & C & 6,982 \\
+    U3--U4 & 12.00 & -4,428 & -227 & -4,655 & C & 4,655 \\
+    L0--U0 & 8.49 & -3,131 & -160 & -3,292 & C & 3,292 \\
+    U0--L1 & 8.49 & 3,131 & 160 & 3,292 & T & 3,292 \\
+    L1--U1 & 8.49 & -1,566 & -80 & -1,646 & C & 1,662 \\
+    U1--L2 & 8.49 & 1,566 & 80 & 1,646 & T & 1,662 \\
+    L2--U2 & 8.49 & 0 & 0 & 0 & -- & 48 \\
+    U2--L3 & 8.49 & 0 & 0 & 0 & -- & 48 \\
+    L3--U3 & 8.49 & 1,566 & 80 & 1,646 & T & 1,662 \\
+    U3--L4 & 8.49 & -1,566 & -80 & -1,646 & C & 1,662 \\
+    L4--U4 & 8.49 & 3,131 & 160 & 3,292 & T & 3,292 \\
+    U4--L5 & 8.49 & -3,131 & -160 & -3,292 & C & 3,292 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Largest Internal Force}
+
+The largest force is $6P = \kN{6982}$, shared by three members: the top chord U1--U2 and U2--U3 in \textbf{compression} and the bottom chord L2--L3 in \textbf{tension}. That is 87\% of the \kN{8000} limit.
+
+To show it is the maximum: in a truss with parallel chords, each chord force equals the bending moment at the opposite joint divided by $h$. Taking moments about the joints,
+\begin{align*}
+M_{L1} &= (2P)(12) = 24P, & M_{U1} &= (2P)(18) - P(6) = 30P,\\
+M_{L2} &= (2P)(24) - P(12) = 36P, & M_{U2} &= (2P)(30) - P(18+6) = 36P,
+\end{align*}
+in kN$\cdot$m with $P$ in kN. Dividing by $h = \SI{6}{m}$ gives chord forces of $4P$, $5P$, $6P$, and $6P$. The moment peaks at $36P$ between L2 and U2, so the chords next to midspan carry the most. Every diagonal carries at most the end shear times $\sqrt2$, $2\sqrt2\,P = \kN{3292}$, under half of the peak chord force. Table~\ref{tab:forces} confirms no member exceeds \kN{6982}, including the partial-traffic envelope.
+
+\section{Beam Cost}
+
+Each truss has 5 bottom-chord beams at \SI{12}{m}, 4 top-chord beams at \SI{12}{m}, and 10 diagonals at \SI{8.485}{m}:
+\begin{align*}
+L_\text{truss} &= 5(12) + 4(12) + 10(8.485) = 60 + 48 + 84.85 = \SI{192.85}{m}\\
+\text{Cost} &= 2\ \text{trusses} \times \SI{192.85}{m} \times \$100/\text{m} = \mathbf{\$38{,}571}
+\end{align*}
+Every beam is cut from a single \SI{14}{m} stock length; none needs splicing.
+
+\section{Conclusion}
+
+The bridge uses two 5-panel Warren through trusses, \SI{60}{m} long and \SI{6}{m} deep, one on each side of the Part 1 deck.
+\begin{enumerate}
+  \item \textbf{Loading:} \SI{184.5}{kN/m} of deck and \SI{9.45}{kN/m} of jammed traffic, \SI{96.98}{kN/m} per truss, applied as \kN{1164} at each interior bottom joint.
+  \item \textbf{Largest force:} \kN{6982} in U1--U2 and U2--U3 (C) and L2--L3 (T), 87\% of the limit.
+  \item \textbf{Cost:} \SI{385.7}{m} of beams, \$38,571, the lowest of the 16 feasible designs in the sweep.
+\end{enumerate}
+The deck is 95\% of the load, so the Part 1 concrete numbers drive this design far more than the traffic assumption does. The \SI{6}{m} clearance depth, not the force limit, sets the truss depth. The top chord also carries \kN{6982} of compression over \SI{12}{m}, and buckling, which this analysis does not check, would likely govern its real size.
+
+\paragraph{AI Use} I used Claude (Anthropic) to find the traffic, vehicle, and clearance sources, write and annotate the Python solver and design sweep, check the method-of-joints arithmetic against the solver, generate the figures, and help edit this report.
+
+\begin{thebibliography}{9}
+\bibitem{part1} S. Balbale, ``ENGR 225 Design Project, Part 1: Roadway selection,'' Trinity College, Hartford, CT, Nov. 2026.
+
+\bibitem{adot} Arizona Department of Transportation, ``LRFD Example 2: 2-span cast-in-place post-tensioned concrete box girder bridge,'' in \textit{Bridge Design Guidelines}, App. A. [Online]. Available: \url{https://azdot.gov/sites/default/files/2023-05/appendix_a_example_1_2.pdf}
+
+\bibitem{hcm} Transportation Research Board, ``Chapter 25: Freeway facilities: Supplemental,'' in \textit{Highway Capacity Manual}, 6th ed., vol. 4. Washington, DC: National Academies, 2016.
+
+\bibitem{toolbox} R. Dowling, ``Traffic Analysis Toolbox Volume VI: Definition, interpretation, and calculation of traffic analysis tools measures of effectiveness,'' Federal Highway Administration, FHWA-HOP-08-054, Jan. 2007. [Online]. Available: \url{https://rosap.ntl.bts.gov/view/dot/42195}
+
+\bibitem{epa} U.S. Environmental Protection Agency, ``The 2025 EPA Automotive Trends Report: Executive summary,'' EPA-420-S-26-001, Feb. 2026. [Online]. Available: \url{https://www.epa.gov/system/files/documents/2026-02/420s26001.pdf}
+
+\bibitem{fhwa_clear} Federal Highway Administration, ``Design standards.'' [Online]. Available: \url{https://www.fhwa.dot.gov/design/design_standards.cfm}
+\end{thebibliography}
+
+\appendix
+\section{Solver Code}\label{app:code}
+
+\texttt{truss\_solver.py} builds the loads, writes $\sum F_x = 0$ and $\sum F_y = 0$ at every joint as a matrix system $A\mathbf{f} = \mathbf{b}$, solves it, and runs the design sweep in Table~\ref{tab:sweep}. Comments explain each part.
+
+\lstinputlisting{truss_solver.py}
+
+\end{document}
