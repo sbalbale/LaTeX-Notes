@@ -1,0 +1,607 @@
+\documentclass[11pt]{article}
+
+% ---------- Packages (per course conventions) ----------
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns,calc,decorations.markings}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6\baselineskip}
+
+\newcommand{\assignmentNumber}{9}
+\newcommand{\assignedDate}{20 Nov 2026}
+\newcommand{\dueDate}{7 Dec 2026}
+
+% ---------- Boxed-answer helper ----------
+\newtcolorbox{finalanswer}{
+    colback=white, colframe=black, boxrule=1pt,
+    title=Answer, fonttitle=\bfseries, coltitle=black,
+    colbacktitle=white
+}
+
+% ---------- TikZ styles ----------
+\tikzset{
+    region/.style={fill=blue!15, draw=black, thick},
+    axis/.style={-{Stealth[length=2.5mm]}, thick},
+    dim/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]}, thin},
+    force/.style={-{Stealth[length=3mm]}, very thick, red!70!black},
+    strip/.style={fill=orange!45, draw=orange!70!black, thin},
+    cent/.style={circle, fill=black, inner sep=1.3pt},
+}
+
+\begin{document}
+
+% =========================================================
+% COVERSHEET
+% =========================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\LARGE \bfseries ENGR 225: Mechanics 1} \\[0.3cm]
+    {\Large Homework Coversheet} \\[0.3cm]
+    {\large Assoc.\ Prof.\ Clayton Byers} \\[2cm]
+
+    \begin{flushleft}
+        \Large
+        \textbf{NAME:} \underline{\makebox[10cm][l]{\ Sean Balbale}} \\[1cm]
+        \textbf{DATE:} \underline{\hspace{10cm}} \\[1cm]
+        \textbf{ASSIGNMENT:} \underline{\makebox[9cm][l]{\ Homework 9}} \\[2cm]
+    \end{flushleft}
+
+    \large
+    \textbf{Level of involvement of AI, LLMs, or related tools in the completion of this assignment:}
+
+    \vspace{1cm}
+
+    \begin{flushleft}
+        \Large
+        $\square$ \quad None \\[0.7cm]
+        $\square$ \quad Minor \\[0.7cm]
+        $\square$ \quad Major \\[0.7cm]
+        $\square$ \quad Extensive \\[1.5cm]
+    \end{flushleft}
+
+    \normalsize
+    \textit{Mark the box that applies (e.g., replace $\square$ with $\blacksquare$, or type an X beside it, before compiling/printing). Your disclosure does not affect your grade -- it keeps you accountable for the work you are doing.}
+
+\end{titlepage}
+
+% =========================================================
+% HOMEWORK HEADER
+% =========================================================
+\section*{ENGR 225 -- Homework \assignmentNumber}
+\vspace{-0.6\baselineskip}
+\textbf{Assigned:} \assignedDate \hfill \textbf{Due:} \dueDate
+\vspace{-0.6\baselineskip}
+
+% =========================================================
+% PROBLEM 1
+% =========================================================
+\section*{Problem 1}
+
+\textbf{Given / Find:} The shaded area lies between the line $y = \SI{4}{m}$ and the curve $y = 4 - \tfrac{1}{16}x^2$ for $0 \le x \le \SI{8}{m}$. Find the centroid $(\bar{x}, \bar{y})$.
+
+\textbf{Sketch:}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.75]
+    % region
+    \fill[blue!15] (0,4) -- plot[domain=0:8, samples=80] (\x,{4-\x*\x/16}) -- (8,4) -- cycle;
+    \draw[thick] plot[domain=0:8, samples=80] (\x,{4-\x*\x/16});
+    \draw[thick] (0,4) -- (8,4) -- (8,0);
+    % strip at x = 5
+    \pgfmathsetmacro{\xs}{5}
+    \pgfmathsetmacro{\ys}{4-\xs*\xs/16}
+    \fill[strip] (\xs-0.15,\ys) rectangle (\xs+0.15,4);
+    \node[cent, fill=orange!70!black] at (\xs,{(\ys+4)/2}) {};
+    \node[left, font=\small] at (\xs-0.2,{(\ys+4)/2}) {$(\tilde{x},\tilde{y})$};
+    \draw[thin] (\xs-0.15,4) -- (\xs-0.15,4.35); \draw[thin] (\xs+0.15,4) -- (\xs+0.15,4.35);
+    \node[above, font=\small] at (\xs,4.3) {$dx$};
+    \draw[dashed, thin] (\xs,0) -- (\xs,\ys);
+    \node[below, font=\small] at (\xs,-0.05) {$x$};
+    \draw[dim] (\xs+0.6,\ys) -- (\xs+0.6,4);
+    \node[right, font=\small] at (\xs+0.6,3.45) {$h = \tfrac{x^2}{16}$};
+    % axes
+    \draw[axis] (-0.5,0) -- (9.2,0) node[right] {$x$ (m)};
+    \draw[axis] (0,-0.5) -- (0,5.2) node[above] {$y$ (m)};
+    \node[left] at (0,4) {4};
+    \node[below] at (8,0) {8};
+    \node[font=\small, fill=white, inner sep=1pt] at (2.5,1.9) {$y = 4 - \tfrac{1}{16}x^2$};
+    \draw[thin] (2.6,2.2) -- (2.9,3.4);
+    % centroid
+    \node[cent] at (6,2.8) {};
+    \node[below right, font=\small] at (6,2.8) {$C\,(6,\,2.8)$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Equations \& Solution:}
+
+Vertical strip of width $dx$, running from the curve up to $y = 4$:
+\begin{align*}
+    dA = h\,dx = \frac{x^2}{16}\,dx, \qquad \tilde{x} = x, \qquad \tilde{y} = 4 - \frac{h}{2} = 4 - \frac{x^2}{32}
+\end{align*}
+
+Area:
+\begin{align*}
+    A = \int_0^8 \frac{x^2}{16}\,dx = \left[\frac{x^3}{48}\right]_0^8 = \frac{512}{48} = \SI{10.67}{m^2}
+\end{align*}
+
+First moment about the $y$-axis:
+\begin{align*}
+    \int \tilde{x}\,dA = \int_0^8 \frac{x^3}{16}\,dx = \left[\frac{x^4}{64}\right]_0^8 = \SI{64.0}{m^3}
+    \qquad\Rightarrow\qquad
+    \bar{x} = \frac{\int \tilde{x}\,dA}{A} = \frac{\SI{64.0}{m^3}}{\SI{10.67}{m^2}} = \SI{6.00}{m}
+\end{align*}
+
+First moment about the $x$-axis:
+\begin{align*}
+    \int \tilde{y}\,dA &= \int_0^8 \left(4 - \frac{x^2}{32}\right)\frac{x^2}{16}\,dx
+    = \int_0^8 \left(\frac{x^2}{4} - \frac{x^4}{512}\right)dx
+    = \left[\frac{x^3}{12} - \frac{x^5}{2560}\right]_0^8 \\
+    &= 42.67 - 12.80 = \SI{29.87}{m^3}
+    \qquad\Rightarrow\qquad
+    \bar{y} = \frac{\int \tilde{y}\,dA}{A} = \frac{\SI{29.87}{m^3}}{\SI{10.67}{m^2}} = \SI{2.80}{m}
+\end{align*}
+
+\begin{finalanswer}
+    $\bar{x} = \SI{6.00}{m}, \qquad \bar{y} = \SI{2.80}{m}$
+\end{finalanswer}
+
+% =========================================================
+% PROBLEM 2
+% =========================================================
+\clearpage
+\section*{Problem 2}
+
+\textbf{Given / Find:} Steel plate bounded by $y^2 = 2x$ (top), $y = -x$ (bottom), and $x = \SI{2}{m}$; thickness $t = \SI{0.3}{m}$, $\rho = \SI{7850}{kg/m^3}$. Pin at $A$ (origin), roller at $B\,(2,-2)$ bearing on a surface parallel to the edge $y=-x$. Find the center of mass $(\bar{x},\bar{y})$ and the reactions $A_x$, $A_y$, $N_B$.
+
+\textbf{Sketch (geometry):}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.35]
+    \fill[blue!15] (0,0) -- plot[domain=0:2, samples=80] (\x,{sqrt(2*\x)}) -- (2,-2) -- cycle;
+    \draw[thick] plot[domain=0:2, samples=80] (\x,{sqrt(2*\x)});
+    \draw[thick] (2,2) -- (2,-2) -- (0,0);
+    % strip at x = 1.1
+    \pgfmathsetmacro{\xs}{1.1}
+    \pgfmathsetmacro{\yt}{sqrt(2*\xs)}
+    \fill[strip] (\xs-0.06,-\xs) rectangle (\xs+0.06,\yt);
+    \node[cent, fill=orange!70!black] at (\xs,{(\yt-\xs)/2}) {};
+    \node[left, font=\small] at (\xs-0.08,{(\yt-\xs)/2+0.05}) {$(\tilde{x},\tilde{y})$};
+    \node[font=\small] at (0.75,1.85) {$y_1 = \sqrt{2x}$};
+    \node[font=\small] at (0.45,-1.3) {$y_2 = -x$};
+    \node[font=\small] at (\xs+0.02,-2.45) {$dx$};
+    \draw[dashed, thin] (\xs,-\xs) -- (\xs,-2.3);
+    % axes
+    \draw[axis] (-0.4,0) -- (2.9,0) node[right] {$x$ (m)};
+    \draw[axis] (0,-2.6) -- (0,2.7) node[above] {$y$ (m)};
+    % dims
+    \draw[dim] (2.45,0) -- (2.45,2) node[midway, right] {2 m};
+    \draw[dim] (2.45,0) -- (2.45,-2) node[midway, right] {2 m};
+    \draw[dim] (0,-2.75) -- (2,-2.75) node[midway, below] {2 m};
+    \node[above left] at (0,0) {$A$};
+    \node[below right] at (2,-2) {$B$};
+    \node[cent] at (1.257,0.143) {};
+    \node[above right, font=\small] at (1.257,0.143) {$G$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Equations \& Solution:}
+
+Vertical strip from $y_2 = -x$ to $y_1 = \sqrt{2x}$:
+\begin{align*}
+    dA = \left(\sqrt{2x} + x\right)dx, \qquad \tilde{x} = x, \qquad \tilde{y} = \frac{y_1 + y_2}{2} = \frac{\sqrt{2x} - x}{2}
+\end{align*}
+
+Area:
+\begin{align*}
+    A = \int_0^2 \left(\sqrt{2}\,x^{1/2} + x\right)dx = \left[\tfrac{2\sqrt{2}}{3}x^{3/2} + \tfrac{x^2}{2}\right]_0^2 = \frac{8}{3} + 2 = \frac{14}{3} = \SI{4.667}{m^2}
+\end{align*}
+
+First moments:
+\begin{align*}
+    \int \tilde{x}\,dA &= \int_0^2 \left(\sqrt{2}\,x^{3/2} + x^2\right)dx = \left[\tfrac{2\sqrt{2}}{5}x^{5/2} + \tfrac{x^3}{3}\right]_0^2 = \frac{16}{5} + \frac{8}{3} = \SI{5.867}{m^3} \\
+    \int \tilde{y}\,dA &= \int_0^2 \frac{1}{2}\left(y_1^2 - y_2^2\right)dx = \int_0^2 \frac{1}{2}\left(2x - x^2\right)dx = \frac{1}{2}\left(4 - \frac{8}{3}\right) = \SI{0.6667}{m^3}
+\end{align*}
+
+Uniform density and thickness, so the center of mass is the area centroid:
+\begin{align*}
+    \bar{x} = \frac{5.867}{4.667} = \SI{1.26}{m}, \qquad \bar{y} = \frac{0.6667}{4.667} = \SI{0.143}{m}
+\end{align*}
+
+Weight:
+\begin{align*}
+    m &= \rho\,t\,A = \left(\SI{7850}{kg/m^3}\right)\left(\SI{0.3}{m}\right)\left(\SI{4.667}{m^2}\right) = \SI{10990}{kg} \\
+    W &= mg = \left(\SI{10990}{kg}\right)\left(\SI{9.81}{m/s^2}\right) = \SI{107.8}{kN}
+\end{align*}
+
+\textbf{Free-body diagram:} The roller surface is parallel to $y = -x$, so $N_B$ acts perpendicular to it, at \ang{45} up and to the right: $\vec{N}_B = \tfrac{N_B}{\sqrt{2}}(\hat{\imath} + \hat{\jmath})$. $A_x$ and $A_y$ are drawn in the positive directions.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.35]
+    \fill[blue!8] (0,0) -- plot[domain=0:2, samples=80] (\x,{sqrt(2*\x)}) -- (2,-2) -- cycle;
+    \draw[thick, gray] plot[domain=0:2, samples=80] (\x,{sqrt(2*\x)});
+    \draw[thick, gray] (2,2) -- (2,-2) -- (0,0);
+    \draw[axis] (-1.6,0) -- (3.0,0) node[right] {$x$};
+    \draw[axis] (0,-2.6) -- (0,2.7) node[above] {$y$};
+    % pin reactions
+    \draw[force] (-1.3,0.25) -- (-0.05,0.25) node[midway, above] {$A_x$};
+    \draw[force] (-0.45,-1.3) -- (-0.45,-0.05) node[midway, left] {$A_y$};
+    \node[anchor=north east, font=\small] at (-0.06,-0.06) {$A$};
+    % weight
+    \node[cent] at (1.257,0.143) {};
+    \draw[force] (1.257,0.143) -- (1.257,-0.75) node[right] {$W$};
+    % N_B
+    \draw[force] (2,-2) -- ++(0.75,0.75) node[above right] {$N_B$};
+    \draw[thin] (2,-2) -- ++(0.75,0);
+    \draw[thin] (2.45,-2) arc (0:45:0.45);
+    \node[font=\scriptsize] at (2.6,-1.88) {\ang{45}};
+    \node[below left] at (2,-2) {$B$};
+    % dims
+    \draw[dim] (0,-2.75) -- (1.257,-2.75) node[midway, below] {\SI{1.26}{m}};
+    \draw[dim] (0,-3.2) -- (2,-3.2) node[midway, below] {\SI{2}{m}};
+    \draw[dashed, thin] (1.257,-1.6) -- (1.257,-2.85);
+    \draw[dashed, thin] (2,-2) -- (2,-3.3);
+\end{tikzpicture}
+\end{center}
+
+Moment about $A$ (counterclockwise positive), using $M = x F_y - y F_x$ for $N_B$ at $(2,-2)$:
+\begin{gather*}
+    \circlearrowleft \sum M_A = 0: \quad (2)\frac{N_B}{\sqrt{2}} - (-2)\frac{N_B}{\sqrt{2}} - W\bar{x} = 0 \\
+    N_B = \frac{W\bar{x}}{2\sqrt{2}} = \frac{(\SI{107.8}{kN})(\SI{1.257}{m})}{\SI{2.828}{m}} = \SI{47.9}{kN}
+\end{gather*}
+
+Force balance:
+\begin{align*}
+    \rightarrow \sum F_x = 0: \quad A_x + \frac{N_B}{\sqrt{2}} = 0 &\quad\Rightarrow\quad A_x = -\SI{33.9}{kN} \\
+    \uparrow \sum F_y = 0: \quad A_y + \frac{N_B}{\sqrt{2}} - W = 0 &\quad\Rightarrow\quad A_y = 107.8 - 33.9 = \SI{73.9}{kN}
+\end{align*}
+
+The negative sign on $A_x$ means it acts to the left.
+
+\begin{finalanswer}
+    $\bar{x} = \SI{1.26}{m}, \quad \bar{y} = \SI{0.143}{m}$ \\[4pt]
+    $A_x = \SI{33.9}{kN}\ (\leftarrow), \quad A_y = \SI{73.9}{kN}\ (\uparrow), \quad N_B = \SI{47.9}{kN}$ (at \ang{45}, up and right)
+\end{finalanswer}
+
+% =========================================================
+% PROBLEM 3
+% =========================================================
+\clearpage
+\section*{Problem 3}
+
+\textbf{Given / Find:} Built-up beam section: $150 \times \SI{15}{mm}$ flange, $15 \times \SI{150}{mm}$ web, and a solid circular bar of radius \SI{50}{mm} welded to the bottom of the web. Welds neglected. Find $\bar{y}$ of the centroidal axis, measured down from the top.
+
+\textbf{Sketch:} $y$ measured downward from the top edge; split into three simple shapes.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.022]
+    % shapes (units: mm, y downward drawn as negative)
+    \fill[blue!15, draw=black, thick] (-75,0) rectangle (75,-15);
+    \fill[blue!15, draw=black, thick] (-7.5,-15) rectangle (7.5,-165);
+    \fill[blue!15, draw=black, thick] (0,-215) circle (50);
+    % part labels + centroids
+    \node[cent] at (0,-7.5) {}; \node[right, font=\small] at (25,-7.5) {\textcircled{1}};
+    \node[cent] at (0,-90) {}; \node[right, font=\small] at (10,-90) {\textcircled{2}};
+    \node[cent] at (0,-215) {}; \node[right, font=\small] at (5,-215) {\textcircled{3}};
+    % centroid C
+    \draw[dashed] (-85,-154.4) -- (110,-154.4);
+    \node[right] at (110,-154.4) {$\bar{x}$};
+    \node[draw, circle, inner sep=1.6pt, fill=white] at (0,-154.4) {};
+    \node[above right, font=\small] at (8,-154.4) {$C$};
+    % y axis downward
+    \draw[axis] (-160,0) -- (-160,-285) node[below] {$y$ (mm)};
+    \draw[thin] (-165,0) -- (-75,0);
+    % dims right
+    \draw[dim] (95,0) -- (95,-154.4) node[midway, right] {$\bar{y}$};
+    \draw[thin] (75,0) -- (100,0);
+    \draw[dim] (-100,0) -- (-100,-15) node[midway, left, font=\small] {15};
+    \draw[dim] (-100,-15) -- (-100,-165) node[pos=0.35, left, font=\small] {150};
+    \draw[thin] (-104,-15) -- (-75,-15);
+    \draw[thin] (-104,-165) -- (-7.5,-165);
+    \draw[dim] (-75,20) -- (75,20) node[midway, above, font=\small] {150};
+    \draw[thin] (-75,0) -- (-75,24); \draw[thin] (75,0) -- (75,24);
+    \draw[-{Stealth[length=2mm]}] (-35,-40) -- (-7.5,-40);
+    \draw[-{Stealth[length=2mm]}] (35,-40) -- (7.5,-40);
+    \node[right, font=\small] at (35,-40) {15};
+    \draw[dim] (0,-215) -- ({50*cos(-45)},{-215+50*sin(-45)});
+    \node[font=\small] at (-14,-250) {$r = 50$};
+    \node[font=\small] at (0,-300) {all dimensions in mm};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Equations \& Solution:}
+
+Composite centroid:
+\begin{align*}
+    \bar{y} = \frac{\sum \tilde{y}_i A_i}{\sum A_i}
+\end{align*}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{c l c c c}
+\toprule
+Part & Shape & $A_i$ (\si{mm^2}) & $\tilde{y}_i$ (\si{mm}) & $\tilde{y}_i A_i$ (\si{mm^3}) \\
+\midrule
+1 & Flange, $150 \times 15$ & $2250$ & $15/2 = 7.5$ & $16{,}875$ \\
+2 & Web, $15 \times 150$ & $2250$ & $15 + 150/2 = 90$ & $202{,}500$ \\
+3 & Circle, $r = 50$ & $\pi(50)^2 = 7854$ & $165 + 50 = 215$ & $1{,}688{,}606$ \\
+\midrule
+$\Sigma$ & & $12{,}354$ & & $1{,}907{,}981$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{align*}
+    \bar{y} = \frac{\SI{1907981}{mm^3}}{\SI{12354}{mm^2}} = \SI{154}{mm}
+\end{align*}
+
+\begin{finalanswer}
+    $\bar{y} = \SI{154}{mm}$ below the top of the flange
+\end{finalanswer}
+
+% =========================================================
+% PROBLEM 4
+% =========================================================
+\clearpage
+\section*{Problem 4}
+
+\textbf{Given / Find:} Area inside a \SI{3}{in} $\times$ \SI{3}{in} square with a quarter circle of radius \SI{1.5}{in} removed at the origin corner and a $1.5 \times \SI{1.5}{in}$ right triangle removed at the top-right corner. Find the centroid $(\bar{x}, \bar{y})$.
+
+\textbf{Sketch:} Square (1) minus quarter circle (2) minus triangle (3).
+
+\begin{center}
+\begin{tikzpicture}[scale=1.25]
+    % shaded area
+    \fill[blue!15] (0,1.5) -- (0,3) -- (1.5,3) -- (3,1.5) -- (3,0) -- (1.5,0) arc (0:90:1.5) -- cycle;
+    \draw[thick] (0,1.5) -- (0,3) -- (1.5,3) -- (3,1.5) -- (3,0) -- (1.5,0) arc (0:90:1.5);
+    % removed pieces (dashed)
+    \draw[dashed, gray] (0,0) -- (1.5,0);
+    \draw[dashed, gray] (0,0) -- (0,1.5);
+    \draw[dashed, gray] (1.5,3) -- (3,3) -- (3,1.5);
+    \node[font=\small, gray!70!black] at (0.45,0.45) {\textcircled{2}};
+    \node[font=\small, gray!70!black] at (2.68,2.68) {\textcircled{3}};
+    \node[cent, gray] at (0.637,0.637) {};
+    \node[cent, gray] at (2.5,2.5) {};
+    \node[cent, gray] at (1.5,1.5) {};
+    \node[font=\small, gray!70!black] at (1.2,1.25) {\textcircled{1}};
+    % centroid
+    \node[draw, circle, inner sep=1.6pt, fill=white] at (1.566,1.566) {};
+    \node[right, font=\small] at (1.62,1.6) {$C$};
+    % radius
+    \draw[dim] (0,0) -- ({1.5*cos(40)},{1.5*sin(40)});
+    \node[font=\small] at (0.55,0.95) {$r = 1.5$};
+    % axes
+    \draw[axis] (-0.3,0) -- (3.8,0) node[right] {$x$ (in.)};
+    \draw[axis] (0,-0.3) -- (0,3.7) node[above] {$y$ (in.)};
+    % dims
+    \draw[dim] (0,3.3) -- (1.5,3.3) node[midway, above, font=\small] {1.5};
+    \draw[dim] (1.5,3.3) -- (3,3.3) node[midway, above, font=\small] {1.5};
+    \draw[dim] (3.3,0) -- (3.3,1.5) node[midway, right, font=\small] {1.5};
+    \draw[dim] (3.3,1.5) -- (3.3,3) node[midway, right, font=\small] {1.5};
+    \draw[dim] (0,-0.5) -- (1.5,-0.5) node[midway, below, font=\small] {1.5};
+    \draw[dim] (1.5,-0.5) -- (3,-0.5) node[midway, below, font=\small] {1.5};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Equations \& Solution:}
+
+Quarter circle centroid: $\tilde{x} = \tilde{y} = \dfrac{4r}{3\pi} = \dfrac{4(1.5)}{3\pi} = \SI{0.6366}{in}$, \quad $A = \dfrac{\pi r^2}{4} = \SI{1.767}{in^2}$
+
+Triangle centroid sits $1/3$ of each leg in from the right-angle corner at $(3,3)$: $\tilde{x} = \tilde{y} = 3 - \tfrac{1.5}{3} = \SI{2.5}{in}$, \quad $A = \tfrac{1}{2}(1.5)(1.5) = \SI{1.125}{in^2}$
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{c l c c c}
+\toprule
+Part & Shape & $A_i$ (\si{in^2}) & $\tilde{x}_i$ (\si{in}) & $\tilde{x}_i A_i$ (\si{in^3}) \\
+\midrule
+1 & Square, $3 \times 3$ & $9.000$ & $1.500$ & $13.500$ \\
+2 & Quarter circle (hole) & $-1.767$ & $0.6366$ & $-1.125$ \\
+3 & Triangle (hole) & $-1.125$ & $2.500$ & $-2.813$ \\
+\midrule
+$\Sigma$ & & $6.108$ & & $9.563$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The area is symmetric about $y = x$ (every piece has $\tilde{x}_i = \tilde{y}_i$), so the $\tilde{y}_i A_i$ column is identical and $\bar{y} = \bar{x}$:
+\begin{align*}
+    \bar{x} = \bar{y} = \frac{\sum \tilde{x}_i A_i}{\sum A_i} = \frac{\SI{9.563}{in^3}}{\SI{6.108}{in^2}} = \SI{1.57}{in}
+\end{align*}
+
+\begin{finalanswer}
+    $\bar{x} = \SI{1.57}{in}, \qquad \bar{y} = \SI{1.57}{in}$
+\end{finalanswer}
+
+% =========================================================
+% PROBLEM 5
+% =========================================================
+\clearpage
+\section*{Problem 5}
+
+\textbf{Given / Find:} Rectangular plate, $0 \le x \le \SI{2}{m}$ and $0 \le y \le \SI{1.5}{m}$, loaded by $p = (12 - 6x + 4y)$ \si{kPa}. Find the resultant $F_R$ and the point $(\bar{x},\bar{y})$ where its line of action hits the plate.
+
+\textbf{Sketch (plan view, load acting into the page):}
+
+Corner check: $p(0,0) = 12$, $p(2,0) = 0$, $p(2,1.5) = 6$, $p(0,1.5) = \SI{18}{kPa}$, which matches the figure.
+
+\begin{center}
+\begin{tikzpicture}[scale=2.3]
+    \fill[blue!15, draw=black, thick] (0,0) rectangle (2,1.5);
+    % dA element
+    \fill[strip] (1.45,0.3) rectangle (1.57,0.42);
+    \node[above, font=\small] at (1.51,0.42) {$dA = dx\,dy$};
+    % corner pressures
+    \node[below left, font=\small] at (0,0) {$p = 12$};
+    \node[below right, font=\small] at (2,0) {$p = 0$};
+    \node[above right, font=\small] at (2,1.5) {$p = 6$};
+    \node[above left, font=\small] at (0,1.5) {$p = 18$};
+    % resultant location
+    \node[draw=red!70!black, circle, inner sep=1.5pt, fill=red!70!black] at (0.778,0.833) {};
+    \node[above, font=\small, red!70!black] at (0.778,0.86) {$F_R$ (into page)};
+    \draw[dashed, thin] (0.778,0) -- (0.778,0.833) -- (0,0.833);
+    % axes
+    \draw[axis] (0,0) -- (2.6,0) node[right] {$x$ (m)};
+    \draw[axis] (0,0) -- (0,2.0) node[above] {$y$ (m)};
+    % dims
+    \draw[dim] (0,-0.3) -- (2,-0.3) node[midway, below, font=\small] {2 m};
+    \draw[dim] (2.35,0) -- (2.35,1.5) node[midway, right, font=\small] {1.5 m};
+    \draw[dim] (0,-0.14) -- (0.778,-0.14) node[midway, below, font=\scriptsize] {$\bar{x}$};
+    \draw[dim] (-0.14,0) -- (-0.14,0.833) node[midway, left, font=\scriptsize] {$\bar{y}$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Equations \& Solution:}
+
+Resultant is the volume under the load surface; its line of action passes through the centroid of that volume:
+\begin{align*}
+    F_R = \iint_A p\,dA, \qquad \bar{x} = \frac{\iint_A x\,p\,dA}{F_R}, \qquad \bar{y} = \frac{\iint_A y\,p\,dA}{F_R}
+\end{align*}
+
+Resultant (\si{kPa} $\cdot$ \si{m^2} $=$ \si{kN}):
+\begin{align*}
+    F_R &= \int_0^2 \int_0^{1.5} (12 - 6x + 4y)\,dy\,dx
+    = \int_0^2 \Big[12y - 6xy + 2y^2\Big]_0^{1.5} dx
+    = \int_0^2 (22.5 - 9x)\,dx \\
+    &= \Big[22.5x - 4.5x^2\Big]_0^2 = 45 - 18 = \SI{27.0}{kN}
+\end{align*}
+
+Moment about the $y$-axis:
+\begin{align*}
+    \iint x\,p\,dA &= \int_0^2 x\,(22.5 - 9x)\,dx = \Big[11.25x^2 - 3x^3\Big]_0^2 = 45 - 24 = \SI{21.0}{kN\cdot m} \\
+    \bar{x} &= \frac{\SI{21.0}{kN\cdot m}}{\SI{27.0}{kN}} = \SI{0.778}{m}
+\end{align*}
+
+Moment about the $x$-axis (integrate over $x$ first):
+\begin{align*}
+    \int_0^2 (12 - 6x + 4y)\,dx &= \Big[12x - 3x^2 + 4xy\Big]_0^2 = 12 + 8y \\
+    \iint y\,p\,dA &= \int_0^{1.5} y\,(12 + 8y)\,dy = \Big[6y^2 + \tfrac{8}{3}y^3\Big]_0^{1.5} = 13.5 + 9.0 = \SI{22.5}{kN\cdot m} \\
+    \bar{y} &= \frac{\SI{22.5}{kN\cdot m}}{\SI{27.0}{kN}} = \SI{0.833}{m}
+\end{align*}
+
+\begin{finalanswer}
+    $F_R = \SI{27.0}{kN}, \qquad \bar{x} = \SI{0.778}{m}, \qquad \bar{y} = \SI{0.833}{m}$
+\end{finalanswer}
+
+% =========================================================
+% PROBLEM 6
+% =========================================================
+\clearpage
+\section*{Problem 6}
+
+\textbf{Given / Find:} Area in the first quadrant under $y^2 = 1 - 0.5x$, which meets the axes at $(0,1)$ and $(2,0)$. Find $I_x$ and $I_y$.
+
+\textbf{Sketch:} Solving for $x$ gives $x = 2(1 - y^2)$, so a horizontal strip spans $0 \le x \le 2(1-y^2)$.
+
+\begin{center}
+\begin{tikzpicture}[scale=2.6]
+    \fill[blue!15] (0,0) -- (2,0) -- plot[domain=0:1, samples=80] ({2*(1-\x*\x)},\x) -- cycle;
+    \draw[thick] plot[domain=0:1, samples=80] ({2*(1-\x*\x)},\x);
+    \draw[thick] (0,0) -- (2,0); \draw[thick] (0,0) -- (0,1);
+    % strip at y = 0.55
+    \pgfmathsetmacro{\ys}{0.55}
+    \pgfmathsetmacro{\xe}{2*(1-\ys*\ys)}
+    \fill[strip] (0,\ys-0.025) rectangle (\xe,\ys+0.025);
+    \draw[dim] (0,\ys-0.1) -- (\xe,\ys-0.1) node[midway, below, font=\small] {$x = 2(1-y^2)$};
+    \node[above, font=\scriptsize] at (0.35,\ys+0.02) {$dy$};
+    \draw[dashed, thin] (-0.08,\ys) -- (0,\ys);
+    \node[left, font=\small] at (-0.08,\ys) {$y$};
+    % axes
+    \draw[axis] (-0.15,0) -- (2.5,0) node[right] {$x$ (m)};
+    \draw[axis] (0,-0.15) -- (0,1.35) node[above] {$y$ (m)};
+    \node[font=\small, fill=white, inner sep=1pt] at (1.85,0.95) {$y^2 = 1 - 0.5x$};
+    \draw[thin] (1.6,0.9) -- (1.3,0.61);
+    \draw[dim] (0,-0.22) -- (2,-0.22) node[midway, below, font=\small] {2 m};
+    \draw[dim] (-0.32,0) -- (-0.32,1) node[midway, left, font=\small] {1 m};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Equations \& Solution:}
+
+Horizontal strip, $dA = x\,dy = 2(1-y^2)\,dy$. Every point on the strip is a distance $y$ from the $x$-axis:
+\begin{align*}
+    I_x = \int y^2\,dA &= \int_0^1 y^2 \cdot 2(1 - y^2)\,dy = 2\int_0^1 (y^2 - y^4)\,dy
+    = 2\left[\frac{y^3}{3} - \frac{y^5}{5}\right]_0^1 \\
+    &= 2\left(\frac{1}{3} - \frac{1}{5}\right) = \frac{4}{15} = \SI{0.267}{m^4}
+\end{align*}
+
+For $I_y$, the same strip is a thin rectangle of length $x$ and height $dy$ with one end on the $y$-axis. Its moment of inertia about that end is
+\begin{align*}
+    dI_y = \int_0^{x} \xi^2\,d\xi\,dy = \frac{x^3}{3}\,dy
+\end{align*}
+\begin{align*}
+    I_y = \int_0^1 \frac{\left[2(1-y^2)\right]^3}{3}\,dy &= \frac{8}{3}\int_0^1 \left(1 - 3y^2 + 3y^4 - y^6\right)dy
+    = \frac{8}{3}\left[y - y^3 + \frac{3y^5}{5} - \frac{y^7}{7}\right]_0^1 \\
+    &= \frac{8}{3}\left(1 - 1 + \frac{3}{5} - \frac{1}{7}\right) = \frac{8}{3}\cdot\frac{16}{35} = \frac{128}{105} = \SI{1.22}{m^4}
+\end{align*}
+
+\begin{finalanswer}
+    $I_x = \SI{0.267}{m^4}, \qquad I_y = \SI{1.22}{m^4}$
+\end{finalanswer}
+
+% =========================================================
+% PROBLEM 7
+% =========================================================
+\clearpage
+\section*{Problem 7}
+
+\textbf{Given / Find:} Area enclosed between $y^2 = 2x$ and $y = x$, which intersect at $(0,0)$ and $(2,2)$. Find $I_x$.
+
+\textbf{Sketch:} The parabola is the left boundary ($x = y^2/2$) and the line is the right boundary ($x = y$), so use a horizontal strip.
+
+\begin{center}
+\begin{tikzpicture}[scale=2.4]
+    \fill[blue!15] plot[domain=0:2, samples=80] ({\x*\x/2},\x) -- (0,0) -- cycle;
+    \draw[thick] plot[domain=0:2, samples=80] ({\x*\x/2},\x);
+    \draw[thick] (0,0) -- (2,2);
+    \draw[thin, gray] (0,2) -- (2,2) -- (2,0);
+    % strip at y = 1.2
+    \pgfmathsetmacro{\ys}{1.4}
+    \pgfmathsetmacro{\xl}{\ys*\ys/2}
+    \fill[strip] (\xl,\ys-0.03) rectangle (\ys,\ys+0.03);
+    \draw[dashed, thin] (0,\ys) -- (\xl,\ys);
+    \node[left, font=\small] at (0,\ys) {$y$};
+    \node[anchor=south east, font=\small] at (\xl-0.02,\ys+0.03) {$x_1 = \tfrac{y^2}{2}$};
+    \node[anchor=north west, font=\small] at (\ys+0.07,\ys-0.07) {$x_2 = y$};
+    \node[font=\small] at (1.8,1.6) {$dy$};
+    \draw[thin] (1.7,1.57) -- (1.32,1.43);
+    % axes
+    \draw[axis] (-0.15,0) -- (2.6,0) node[right] {$x$ (m)};
+    \draw[axis] (0,-0.15) -- (0,2.5) node[above] {$y$ (m)};
+    \node[font=\small, fill=white, inner sep=1pt] at (0.4,2.25) {$y^2 = 2x$};
+    \draw[thin] (0.5,2.15) -- (0.98,1.73);
+    \node[font=\small, fill=white, inner sep=1pt] at (1.05,0.55) {$y = x$};
+    \draw[dim] (0,-0.25) -- (2,-0.25) node[midway, below, font=\small] {2 m};
+    \draw[dim] (2.3,0) -- (2.3,2) node[midway, right, font=\small] {2 m};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Equations \& Solution:}
+
+Horizontal strip, every point a distance $y$ from the $x$-axis:
+\begin{align*}
+    dA = (x_2 - x_1)\,dy = \left(y - \frac{y^2}{2}\right)dy
+\end{align*}
+\begin{align*}
+    I_x = \int y^2\,dA &= \int_0^2 y^2\left(y - \frac{y^2}{2}\right)dy = \int_0^2 \left(y^3 - \frac{y^4}{2}\right)dy
+    = \left[\frac{y^4}{4} - \frac{y^5}{10}\right]_0^2 \\
+    &= \frac{16}{4} - \frac{32}{10} = 4.0 - 3.2 = \SI{0.800}{m^4}
+\end{align*}
+
+\begin{finalanswer}
+    $I_x = \SI{0.800}{m^4}$
+\end{finalanswer}
+
+\end{document}
