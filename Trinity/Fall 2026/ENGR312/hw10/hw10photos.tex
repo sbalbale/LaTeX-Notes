@@ -1,0 +1,56 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,graphicx,listings,xcolor,float,caption}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\definecolor{charcoal}{HTML}{2B2B2B}\color{charcoal}
+\lstset{basicstyle=\ttfamily\small,frame=single,columns=fullflexible}
+\setlength{\parindent}{0pt}
+\captionsetup{font=small,labelfont=bf}
+\title{\vspace{-2em}ENGR 312 --- Homework \#10\\\large Part (g): MATLAB Root Locus Verification}
+\author{Sean Balbale}\date{Professor Blaise}
+\begin{document}\maketitle
+
+\section*{Problem 1: $G(s)H(s) = \dfrac{K(s+2)(s+3)}{s(s+1)}$}
+\textbf{MATLAB code} (\texttt{p1.m}):
+\begin{lstlisting}
+rlocus(tf([1 5 6],[1 1 0]))
+\end{lstlisting}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{p1code.png}
+\caption{Problem 1 --- \texttt{p1.m} in the MATLAB editor and command window.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.72\textwidth]{p1graph.png}
+\caption{Problem 1 --- MATLAB root locus. Break-away at $s=-0.634$, break-in at $s=-2.366$; circle centered at $-1.5$, radius $0.866$; no $j\omega$-axis crossings.}
+\end{figure}
+
+\newpage
+\section*{Problem 2: $G(s)H(s) = \dfrac{K}{s(s+1)(s^2+4s+13)}$}
+\textbf{MATLAB code} (\texttt{p2.m}):
+\begin{lstlisting}
+rlocus(tf(1,conv([1 1 0],[1 4 13])))
+\end{lstlisting}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{p2code.png}
+\caption{Problem 2 --- \texttt{p2.m} in the MATLAB editor and command window.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.72\textwidth]{p2graph.png}
+\caption{Problem 2 --- MATLAB root locus. Asymptotes from $\sigma_a=-1.25$ at $\pm45^\circ,\pm135^\circ$; break-away at $s=-0.466$; $j\omega$-axis crossings at $\pm j1.612$ ($K=37.44$); departure from $-2\pm j3$ at $\mp142.13^\circ$.}
+\end{figure}
+
+\newpage
+\section*{Problem 3: $G(s)H(s) = \dfrac{K(s^2+1)}{s(s+2)}$}
+\textbf{MATLAB code} (\texttt{p3.m}):
+\begin{lstlisting}
+rlocus(tf([1 0 1],[1 2 0]))
+\end{lstlisting}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{p3code.png}
+\caption{Problem 3 --- \texttt{p3.m} in the MATLAB editor and command window.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.72\textwidth]{p3graph.png}
+\caption{Problem 3 --- MATLAB root locus. Break-away at $s=-0.618$; no asymptotes; arrival at $\pm j$ at $\mp153.43^\circ$; no RHP crossings.}
+\end{figure}
+\end{document}
