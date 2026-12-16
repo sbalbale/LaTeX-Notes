@@ -1,0 +1,656 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, decorations.pathmorphing, decorations.pathreplacing, patterns, calc, angles, quotes}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45\baselineskip}
+
+\newcommand{\assignmentNumber}{10}
+\newcommand{\assignedDate}{7 Dec 2026}
+\newcommand{\dueDate}{17 Dec 2026}
+
+\newtcolorbox{finalanswer}{
+    colback=white, colframe=black, boxrule=1pt,
+    title=Answer, fonttitle=\bfseries, coltitle=black,
+    colbacktitle=white
+}
+
+\newcommand{\problem}[2]{%
+    \ifnum#1>1 \clearpage\fi
+    \section*{Problem #1}
+    \textbf{Given / Find:} #2
+}
+
+% TikZ styles
+\tikzset{
+    member/.style={line width=3pt, draw=black!70, line cap=round},
+    spring/.style={decorate, decoration={zigzag, segment length=5pt, amplitude=3pt, pre length=4pt, post length=4pt}, thick},
+    force/.style={-{Stealth[length=3mm]}, very thick},
+    dim/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]}, thin},
+    pin/.style={circle, draw, fill=white, inner sep=1.4pt},
+    ground/.style={pattern=north east lines, draw=none},
+    coord/.style={-{Stealth[length=2mm]}, thin, densely dashed},
+}
+
+\begin{document}
+
+% =========================================================
+% COVERSHEET
+% =========================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\LARGE \bfseries ENGR 225: Mechanics 1} \\[0.3cm]
+    {\Large Homework Coversheet} \\[0.3cm]
+    {\large Assoc.\ Prof.\ Clayton Byers} \\[2cm]
+
+    \begin{flushleft}
+        \Large
+        \textbf{NAME:} \underline{\makebox[10cm][l]{Sean Balbale}} \\[1cm]
+        \textbf{DATE:} \underline{\makebox[10cm][l]{}} \\[1cm]
+        \textbf{ASSIGNMENT:} \underline{\makebox[9cm][l]{Homework 10}} \\[2cm]
+    \end{flushleft}
+
+    \large
+    \textbf{Level of involvement of AI, LLMs, or related tools in the completion of this assignment:}
+
+    \vspace{1cm}
+
+    \begin{flushleft}
+        \Large
+        $\square$ \quad None \\[0.7cm]
+        $\blacksquare$ \quad Minor \\[0.7cm]
+        $\square$ \quad Major \\[0.7cm]
+        $\square$ \quad Extensive \\[1.5cm]
+    \end{flushleft}
+
+    \normalsize
+    \textit{Mark the box that applies (e.g., replace $\square$ with $\blacksquare$, or type an X beside it, before compiling/printing). Your disclosure does not affect your grade -- it keeps you accountable for the work you are doing.}
+\end{titlepage}
+
+\section*{ENGR 225 -- Homework \assignmentNumber}
+\textbf{Assigned:} \assignedDate \hfill \textbf{Due:} \dueDate
+
+% =========================================================
+% PROBLEM 1
+% =========================================================
+\problem{1}{T-beam with a $300\times50$ mm flange on top of a $50\times250$ mm web. Find $\bar y$ to the centroidal axis $x'$ (measured from the bottom, $x$-axis), then $I_{x'}$.}
+
+\textbf{Sketch:} Split into the web (1) and flange (2). The section is symmetric about $y$, so only $\bar y$ is needed.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.62]
+    % shapes (1 cm = 50 mm)
+    \fill[blue!12] (-0.5,0) rectangle (0.5,5);
+    \fill[orange!18] (-3,5) rectangle (3,6);
+    \draw[thick] (-0.5,0) -- (0.5,0) -- (0.5,5) -- (3,5) -- (3,6) -- (-3,6) -- (-3,5) -- (-0.5,5) -- cycle;
+    \draw[thin, dashed] (-0.5,5) -- (0.5,5);
+    \node at (0.25,2.5) {\textbf{1}};
+    \node at (1.8,5.5) {\textbf{2}};
+    % axes
+    \draw[-{Stealth}] (-4,0) -- (4.2,0) node[right] {$x$};
+    \draw[-{Stealth}] (0,-0.3) -- (0,7) node[above] {$y$};
+    \draw[dashed] (-3.6,4.136) -- (4.2,4.136) node[right] {$x'$};
+    \fill (0,4.136) circle (2pt);
+    \node[left=7pt, fill=white, inner sep=1pt] at (-0.5,4.136) {$C$};
+    % dimensions
+    \draw[dim] (3.6,0) -- node[right] {$\bar y$} (3.6,4.136);
+    \draw[dim] (-3.6,5) -- node[left] {50 mm} (-3.6,6);
+    \draw[dim] (-3.6,0) -- node[left] {250 mm} (-3.6,5);
+    \draw[dim] (-3,6.4) -- node[above] {150 mm} (0,6.4);
+    \draw[dim] (0,6.4) -- node[above] {150 mm} (3,6.4);
+    \draw[dim] (-0.5,-0.5) -- node[below] {50 mm} (0.5,-0.5);
+    \draw[thin] (-3,6) -- (-3,6.55) (3,6) -- (3,6.55);
+    \draw[thin] (-0.5,0) -- (-0.5,-0.65) (0.5,0) -- (0.5,-0.65);
+    \draw[thin] (-3,5) -- (-3.75,5) (-3,6) -- (-3.75,6) (-0.5,0) -- (-3.75,0);
+\end{tikzpicture}
+\end{center}
+
+\textbf{Equations \& Solution:}
+
+Centroid location:
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+Part & $A$ (mm$^2$) & $\tilde y$ (mm) & $\tilde y A$ (mm$^3$) \\
+\midrule
+1 (web) & $50(250)=12{,}500$ & 125 & $1.5625\times10^{6}$ \\
+2 (flange) & $300(50)=15{,}000$ & $250+25=275$ & $4.125\times10^{6}$ \\
+\midrule
+$\Sigma$ & $27{,}500$ & & $5.6875\times10^{6}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\[
+\bar y = \frac{\Sigma \tilde y A}{\Sigma A} = \frac{5.6875\times10^{6}}{27{,}500} = 206.8\ \text{mm}
+\]
+
+Moment of inertia about $x'$ with the parallel-axis theorem, $I_{x'} = \Sigma\left(\bar I + A d_y^2\right)$, $d_y = \tilde y - \bar y$:
+\begin{align*}
+I_1 &= \tfrac{1}{12}(50)(250)^3 + 12{,}500\,(125-206.8)^2 = 65.10\times10^{6} + 83.68\times10^{6} = 148.78\times10^{6}\ \text{mm}^4 \\
+I_2 &= \tfrac{1}{12}(300)(50)^3 + 15{,}000\,(275-206.8)^2 = 3.125\times10^{6} + 69.73\times10^{6} = 72.86\times10^{6}\ \text{mm}^4 \\[4pt]
+I_{x'} &= I_1 + I_2 = 148.78\times10^{6} + 72.86\times10^{6} = 221.6\times10^{6}\ \text{mm}^4
+\end{align*}
+
+\begin{finalanswer}
+$\bar y = 207\ \text{mm}$ \qquad $I_{x'} = 222\times10^{6}\ \text{mm}^4$
+\end{finalanswer}
+
+% =========================================================
+% PROBLEM 2
+% =========================================================
+\problem{2}{Beam section: $30\times200$ mm vertical web on the left, 30 mm thick top flange extending 70 mm past the web, and 30 mm thick bottom flange extending 170 mm past the web. Find $\bar x$ (from the $y$-axis at the back of the web), then $I_{y'}$ about the vertical centroidal axis.}
+
+\textbf{Sketch:} Split into the full-height web (1), top flange (2), and bottom flange (3) so nothing overlaps.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.62]
+    % 1 cm = 30 mm
+    \fill[blue!12] (0,0) rectangle (1,6.667);
+    \fill[orange!18] (1,5.667) rectangle (3.333,6.667);
+    \fill[green!15] (1,0) rectangle (6.667,1);
+    \draw[thick] (0,0) -- (6.667,0) -- (6.667,1) -- (1,1) -- (1,5.667) -- (3.333,5.667) -- (3.333,6.667) -- (0,6.667) -- cycle;
+    \draw[thin, dashed] (1,1) -- (1,0) (1,5.667) -- (1,6.667);
+    \node at (0.5,3.9) {\textbf{1}};
+    \node at (2.17,6.17) {\textbf{2}};
+    \node at (3.83,0.5) {\textbf{3}};
+    % axes
+    \draw[-{Stealth}] (0,-0.9) -- (0,8.3) node[above] {$y$};
+    \draw[-{Stealth}] (-0.3,0) -- (7.6,0) node[right] {$x$};
+    \draw[dashed] (2.053,-0.9) -- (2.053,8.3) node[above] {$y'$};
+    \fill (2.053,2.9) circle (2pt) node[right] {$C$};
+    \draw[dim] (0,4.6) -- node[above, fill=white, inner sep=1pt, xshift=3mm] {$\bar x$} (2.053,4.6);
+    % dims
+    \draw[dim] (0,7.1) -- node[above, xshift=-7mm, fill=white, inner sep=1pt] {30 mm} (1,7.1);
+    \draw[dim] (1,7.1) -- node[above, xshift=9mm, fill=white, inner sep=1pt] {70 mm} (3.333,7.1);
+    \draw[thin] (3.333,6.667) -- (3.333,7.25);
+    \draw[dim] (1,-1.4) -- node[below] {170 mm} (6.667,-1.4);
+    \draw[dim] (0,-1.4) -- node[below, xshift=-6mm] {30 mm} (1,-1.4);
+    \draw[thin] (1,0) -- (1,-1.55) (6.667,0) -- (6.667,-1.55) (0,-0.9) -- (0,-1.55);
+    \draw[dim] (-0.6,0) -- node[left] {30 mm} (-0.6,1);
+    \draw[dim] (-0.6,1) -- node[left] {140 mm} (-0.6,5.667);
+    \draw[dim] (-0.6,5.667) -- node[left] {30 mm} (-0.6,6.667);
+    \draw[thin] (0,1) -- (-0.75,1) (0,5.667) -- (-0.75,5.667) (0,6.667) -- (-0.75,6.667) (0,0) -- (-0.75,0);
+\end{tikzpicture}
+\end{center}
+
+\textbf{Equations \& Solution:}
+
+Centroid location:
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+Part & $A$ (mm$^2$) & $\tilde x$ (mm) & $\tilde x A$ (mm$^3$) \\
+\midrule
+1 (web) & $30(200)=6000$ & 15 & $90{,}000$ \\
+2 (top flange) & $70(30)=2100$ & $30+35=65$ & $136{,}500$ \\
+3 (bottom flange) & $170(30)=5100$ & $30+85=115$ & $586{,}500$ \\
+\midrule
+$\Sigma$ & $13{,}200$ & & $813{,}000$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\[
+\bar x = \frac{\Sigma \tilde x A}{\Sigma A} = \frac{813{,}000}{13{,}200} = 61.59\ \text{mm}
+\]
+
+Moment of inertia about $y'$, $I_{y'} = \Sigma\left(\tfrac{1}{12}hb^3 + A d_x^2\right)$ with $b$ the width in $x$ and $d_x = \tilde x - \bar x$:
+\begin{align*}
+I_1 &= \tfrac{1}{12}(200)(30)^3 + 6000\,(15-61.59)^2 = 0.450\times10^{6} + 13.024\times10^{6} = 13.474\times10^{6}\ \text{mm}^4 \\
+I_2 &= \tfrac{1}{12}(30)(70)^3 + 2100\,(65-61.59)^2 = 0.858\times10^{6} + 0.024\times10^{6} = 0.882\times10^{6}\ \text{mm}^4 \\
+I_3 &= \tfrac{1}{12}(30)(170)^3 + 5100\,(115-61.59)^2 = 12.283\times10^{6} + 14.548\times10^{6} = 26.831\times10^{6}\ \text{mm}^4 \\[4pt]
+I_{y'} &= 13.474\times10^{6} + 0.882\times10^{6} + 26.831\times10^{6} = 41.19\times10^{6}\ \text{mm}^4
+\end{align*}
+
+\begin{finalanswer}
+$\bar x = 61.6\ \text{mm}$ \qquad $I_{y'} = 41.2\times10^{6}\ \text{mm}^4$
+\end{finalanswer}
+
+% =========================================================
+% PROBLEM 3
+% =========================================================
+\problem{3}{Shaded area: 6 in wide, 10 in tall on the left; the top-right corner is cut by a line from $(3,10)$ to $(6,4)$; a 2 in radius hole is centered at $(3,4)$ in. Find $I_y$.}
+
+\textbf{Sketch:} Composite of rectangle 1 ($6\times4$), rectangle 2 ($3\times6$), triangle 3, minus circle 4.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.5]
+    \fill[blue!12, even odd rule] (0,0) -- (6,0) -- (6,4) -- (3,10) -- (0,10) -- cycle (3,4) circle (2);
+    \draw[thick] (0,0) -- (6,0) -- (6,4) -- (3,10) -- (0,10) -- cycle;
+    \draw[thick] (3,4) circle (2);
+    \draw[thin, dashed] (0,4) -- (1,4) (5,4) -- (6,4) (3,6) -- (3,10);
+    \node at (0.5,2.6) {\textbf{1}};
+    \node at (1.4,7.5) {\textbf{2}};
+    \node at (3.9,6.4) {\textbf{3}};
+    \node at (3.6,3.3) {\textbf{4}};
+    \fill (3,4) circle (2pt);
+    \draw[-{Stealth[length=2mm]}] (3,4) -- node[above, sloped, font=\small] {2 in} ($(3,4)+(225:2)$);
+    \draw[-{Stealth}] (-0.4,0) -- (8,0) node[right] {$x$};
+    \draw[-{Stealth}] (0,-0.4) -- (0,11.5) node[above] {$y$};
+    % dims
+    \draw[dim] (0,10.8) -- node[above] {3 in} (3,10.8);
+    \draw[dim] (3,10.8) -- node[above] {3 in} (6,10.8);
+    \draw[thin] (3,10) -- (3,11) (6,4) -- (6,11);
+    \draw[dim] (7,0) -- node[right] {4 in} (7,4);
+    \draw[dim] (7,4) -- node[right] {6 in} (7,10);
+    \draw[thin] (6,0) -- (7.2,0) (6,4) -- (7.2,4) (3,10) -- (7.2,10);
+\end{tikzpicture}
+\end{center}
+
+\textbf{Equations \& Solution:}
+
+Rectangles with one edge on the $y$-axis: $I_y = \tfrac{1}{3}hb^3$.
+\begin{align*}
+I_{y,1} &= \tfrac{1}{3}(4)(6)^3 = 288.0\ \text{in}^4 \\
+I_{y,2} &= \tfrac{1}{3}(6)(3)^3 = 54.0\ \text{in}^4
+\end{align*}
+
+Triangle 3: vertical leg $h=6$ in at $x=3$, base $b=3$ in, so its centroid sits $b/3=1$ in right of the leg at $\tilde x = 4$ in, and $A=\tfrac12(3)(6)=9$ in$^2$.
+\[
+I_{y,3} = \tfrac{1}{36}hb^3 + A\tilde x^2 = \tfrac{1}{36}(6)(3)^3 + 9(4)^2 = 4.5 + 144 = 148.5\ \text{in}^4
+\]
+Check by integration, with height $h(x) = 2(6-x)$:
+\[
+\int_3^6 x^2\,(2)(6-x)\,dx = 2\left[2x^3 - \tfrac{x^4}{4}\right]_3^6 = 2\left[108 - 33.75\right] = 148.5\ \text{in}^4 \quad\checkmark
+\]
+
+Hole 4: $r=2$ in, $\tilde x = 3$ in, $A=\pi r^2 = 4\pi$ in$^2$.
+\[
+I_{y,4} = \tfrac{\pi}{4}r^4 + A\tilde x^2 = \tfrac{\pi}{4}(2)^4 + 4\pi(3)^2 = 4\pi + 36\pi = 40\pi = 125.66\ \text{in}^4
+\]
+
+Total:
+\[
+I_y = 288.0 + 54.0 + 148.5 - 125.66 = 364.8\ \text{in}^4
+\]
+
+\begin{finalanswer}
+$I_y = 365\ \text{in}^4$
+\end{finalanswer}
+
+% =========================================================
+% PROBLEM 4
+% =========================================================
+\problem{4}{Two 4 ft members pinned at their centers $B$. $A$ is pinned to the ground and $D$ is on a roller. $P_1 = P_2 = 30$ lb act down at $E$ and $C$. Spring $k = 200$ lb/ft between $E$ and $C$, unstretched at $\theta = 45^\circ$. Find $\theta$ for equilibrium using virtual work.}
+
+\textbf{Sketch:} Origin at $A$. Only $P_1$, $P_2$, and the spring do work; the reactions at $A$ and $D$ do none.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.05]
+    \def\t{35}
+    \coordinate (A) at (0,0);
+    \coordinate (C) at ({4*cos(\t)},{4*sin(\t)});
+    \coordinate (D) at ({4*cos(\t)},0);
+    \coordinate (E) at (0,{4*sin(\t)});
+    \coordinate (B) at ({2*cos(\t)},{2*sin(\t)});
+    \fill[ground] (-0.6,-0.25) rectangle ({4*cos(\t)+0.6},0);
+    \draw[thick] (-0.6,0) -- ({4*cos(\t)+0.6},0);
+    \draw[member] (A) -- (C);
+    \draw[member] (D) -- (E);
+    \draw[spring] (E) -- node[below=4pt] {$k$} (C);
+    \node[pin] at (A) {}; \node[pin] at (B) {}; \node[pin] at (C) {}; \node[pin] at (D) {}; \node[pin] at (E) {};
+    \node[above left] at (A) {$A$};
+    \node[right=4pt] at (B) {$B$};
+    \node[above right] at (D) {$D$};
+    \node[left=4pt] at (E) {$E$};
+    \node[right=4pt] at (C) {$C$};
+    \draw[force] ($(E)+(0,1.1)$) node[above] {$P_1$} -- ($(E)+(0,0.12)$);
+    \draw[force] ($(C)+(0,1.1)$) node[above] {$P_2$} -- ($(C)+(0,0.12)$);
+    \draw[force, blue!70!black] ($(E)+(0.2,0.4)$) -- node[above] {$F_s$} ($(E)+(1.0,0.4)$);
+    \draw[force, blue!70!black] ($(C)+(-0.2,0.4)$) -- node[above] {$F_s$} ($(C)+(-1.0,0.4)$);
+    \draw (0.9,0) arc (0:\t:0.9);
+    \node at ({1.15*cos(\t/2)},{1.15*sin(\t/2)}) {$\theta$};
+    \draw[coord] (-0.9,0) -- node[left] {$y$} (-0.9,{4*sin(\t)});
+    \draw[thin] (-1.05,0) -- (-0.6,0) (-1.05,{4*sin(\t)}) -- (-0.7,{4*sin(\t)});
+    \draw[dim] (0,{4*sin(\t)+1.9}) -- node[above] {$x_{EC} = 4\cos\theta$} ({4*cos(\t)},{4*sin(\t)+1.9});
+    \draw[thin] (E) ++(0,1.65) -- ++(0,0.4) (C) ++(0,1.65) -- ++(0,0.4);
+\end{tikzpicture}
+\end{center}
+
+\textbf{Equations \& Solution:}
+
+Position coordinates (both loads at the same height, spring length is the horizontal span):
+\begin{align*}
+y_E = y_C &= 4\sin\theta & \delta y_E = \delta y_C &= 4\cos\theta\,\delta\theta \\
+x_{EC} &= 4\cos\theta & \delta x_{EC} &= -4\sin\theta\,\delta\theta
+\end{align*}
+
+Spring force (stretched for $\theta < 45^\circ$, pulls $E$ and $C$ together):
+\[
+F_s = k\left(x_{EC} - x_0\right) = 200\left(4\cos\theta - 4\cos 45^\circ\right) = 200\left(4\cos\theta - 2.828\right)\ \text{lb}
+\]
+
+Virtual work. $P$ acts down while $y$ is up; $F_s$ resists an increase in $x_{EC}$:
+\begin{align*}
+\delta U = -P_1\,\delta y_E - P_2\,\delta y_C - F_s\,\delta x_{EC} &= 0 \\
+-30(4\cos\theta)\,\delta\theta - 30(4\cos\theta)\,\delta\theta - F_s(-4\sin\theta)\,\delta\theta &= 0 \\
+-240\cos\theta + 4\sin\theta\,(200)\left(4\cos\theta - 2.828\right) &= 0 \\
+\sin\theta\left(4\cos\theta - 2.828\right) - 0.3\cos\theta &= 0
+\end{align*}
+
+This is transcendental, so solve numerically. It has two roots between $0^\circ$ and $45^\circ$:
+\[
+\theta = 16.63^\circ \qquad\text{and}\qquad \theta = 35.79^\circ
+\]
+Check at $\theta = 16.63^\circ$: $\sin\theta(4\cos\theta - 2.828) = 0.2862(1.004) = 0.2874$ and $0.3\cos\theta = 0.2875$. \checkmark
+
+\begin{finalanswer}
+$\theta = 16.6^\circ$ \quad and \quad $\theta = 35.8^\circ$
+\end{finalanswer}
+
+% =========================================================
+% PROBLEM 5
+% =========================================================
+\problem{5}{25 kg uniform block held by parallel massless links $AD$ and $BC$ (300 mm long, pin to pin) at $\theta = 30^\circ$. Both springs ($k = 3$ kN/m) stay horizontal and are compressed 100 mm. Find the couple moment $M$ applied to each link for equilibrium using virtual work.}
+
+\textbf{Sketch:} $ABCD$ is a parallelogram, so the block translates without rotating. Origin at $A$; $x$ is the horizontal distance from the wall to $D$, $y$ is the height of the block above $A$. Increasing $\theta$ raises the block and moves it toward the wall.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.1]
+    \def\L{3}
+    \def\t{30}
+    \pgfmathsetmacro{\xd}{-\L*cos(\t)}
+    \pgfmathsetmacro{\yd}{\L*sin(\t)}
+    \coordinate (A) at (0,0);
+    \coordinate (B) at (0,-2);
+    \coordinate (D) at (\xd,\yd);
+    \coordinate (C) at (\xd,{\yd-2});
+    \coordinate (G) at (\xd,{\yd-1});
+    % right wall and brackets
+    \fill[ground] (0.3,-3) rectangle (0.55,2.6);
+    \draw[thick] (0.3,-3) -- (0.3,2.6);
+    \fill[black!15] (0.3,0.3) -- (-0.12,0) -- (0.3,-0.3) -- cycle;
+    \fill[black!15] (0.3,-1.7) -- (-0.12,-2) -- (0.3,-2.3) -- cycle;
+    % block (width exaggerated)
+    \fill[blue!12] ({\xd-0.4},{\yd+1}) rectangle ({\xd+0.4},{\yd-3});
+    \draw[thick] ({\xd-0.4},{\yd+1}) rectangle ({\xd+0.4},{\yd-3});
+    % links
+    \draw[member] (A) -- (D);
+    \draw[member] (B) -- (C);
+    \node[pin] at (A) {}; \node[pin] at (B) {}; \node[pin] at (C) {}; \node[pin] at (D) {};
+    \node[above=3pt] at (D) {$D$};
+    \node[below=3pt] at (C) {$C$};
+    \node at (-0.05,0.8) {$A$};
+    \node at (-0.05,-1.2) {$B$};
+    % sliding plate, rollers, left wall
+    \pgfmathsetmacro{\xp}{\xd-2.2}
+    \draw[very thick] (\xp,{\yd+1.2}) -- (\xp,{\yd-3.2});
+    \foreach \yy in {0.7,-0.3,-1.7,-2.7} {\draw (\xp-0.15,{\yd+\yy}) circle (0.15);}
+    \fill[ground] ({\xp-0.55},{\yd+1.3}) rectangle ({\xp-0.3},{\yd-3.3});
+    \draw[thick] ({\xp-0.3},{\yd+1.3}) -- ({\xp-0.3},{\yd-3.3});
+    \draw[spring] (\xp,\yd) -- node[below=4pt] {$k$} ({\xd-0.4},\yd);
+    \draw[spring] (\xp,{\yd-2}) -- node[below=4pt] {$k$} ({\xd-0.4},{\yd-2});
+    \draw[force, blue!70!black] ({\xd-1.3},{\yd+0.35}) -- node[above] {$F_s$} ({\xd-0.42},{\yd+0.35});
+    \draw[force, blue!70!black] ({\xd-1.3},{\yd-1.65}) -- node[above] {$F_s$} ({\xd-0.42},{\yd-1.65});
+    % weight
+    \fill (G) circle (1.6pt) node[above left, font=\small] {$G$};
+    \draw[force] (G) -- node[right, font=\small] {$W$} ++(0,-0.85);
+    % angles
+    \draw[densely dotted] (A) -- (-1.4,0);
+    \draw (-1.0,0) arc (180:{180-\t}:1.0);
+    \node at ({-1.25*cos(\t/2)},{1.25*sin(\t/2)}) {$\theta$};
+    \draw[densely dotted] (B) -- (-1.4,-2);
+    \draw (-1.0,-2) arc (180:{180-\t}:1.0);
+    \node at ({-1.25*cos(\t/2)},{-2+1.25*sin(\t/2)}) {$\theta$};
+    % couple moments, counterclockwise
+    \draw[-{Stealth[length=2.5mm]}, very thick, red!70!black] (80:0.5) arc (80:280:0.5);
+    \node[red!70!black] at (-0.55,-0.55) {$M$};
+    \draw[-{Stealth[length=2.5mm]}, very thick, red!70!black] ($(B)+(80:0.5)$) arc (80:280:0.5);
+    \node[red!70!black] at (-0.55,-2.55) {$M$};
+    % coordinates
+    \draw[coord] (0,2.95) -- node[above] {$x$} (\xd,2.95);
+    \draw[thin] (\xd,{\yd+1}) -- (\xd,3.1) (0,0.35) -- (0,3.1);
+    \draw[coord] (0.95,0) -- node[right] {$y$} (0.95,\yd);
+    \draw[densely dotted] (0.55,0) -- (1.1,0);
+    \draw[densely dotted] ({\xd+0.4},\yd) -- (1.1,\yd);
+\end{tikzpicture}
+\end{center}
+
+\textbf{Equations \& Solution:}
+
+Position coordinates and forces at $\theta = 30^\circ$:
+\begin{align*}
+x &= 0.3\cos\theta & \delta x &= -0.3\sin\theta\,\delta\theta & W &= 25(9.81) = 245.25\ \text{N} \\
+y &= 0.3\sin\theta & \delta y &= 0.3\cos\theta\,\delta\theta & F_s &= 3000(0.100) = 300\ \text{N per spring}
+\end{align*}
+
+The springs push the block toward the wall ($-x$). Increasing $\theta$ rotates each link clockwise, so each counterclockwise $M$ does $-M\,\delta\theta$:
+\begin{align*}
+\delta U = -2M\,\delta\theta - W\,\delta y - 2F_s\,\delta x &= 0 \\
+-2M\,\delta\theta - W(0.3\cos\theta)\,\delta\theta - 2F_s(-0.3\sin\theta)\,\delta\theta &= 0 \\
+M = 0.15\left(2F_s\sin\theta - W\cos\theta\right) &= 0.15\left[2(300)\sin 30^\circ - 245.25\cos 30^\circ\right] \\
+&= 0.15\left[300.0 - 212.39\right] = 13.14\ \text{N}\cdot\text{m}
+\end{align*}
+
+\begin{finalanswer}
+$M = 13.1\ \text{N}\cdot\text{m}$ (counterclockwise, as drawn)
+\end{finalanswer}
+
+% =========================================================
+% PROBLEM 6
+% =========================================================
+\problem{6}{Parallelogram linkage: two 4 ft links pinned to the wall, joined by a 4 ft vertical link. $P = 8$ lb acts down at the bottom joint. A vertical spring ($k = 50$ lb/ft) attaches at the midpoint of the upper link and is unstretched at $\theta = 0^\circ$. Members are weightless. Find $\theta$ for equilibrium using virtual work.}
+
+\textbf{Sketch:} Both wall links stay parallel at $\theta$ below horizontal, so the vertical link translates. Measure $y$ downward from each link's wall pin.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.88]
+    \def\t{25}
+    \coordinate (O1) at (0,4);
+    \coordinate (O2) at (0,0);
+    \coordinate (E1) at ({4*cos(\t)},{4-4*sin(\t)});
+    \coordinate (E2) at ({4*cos(\t)},{-4*sin(\t)});
+    \coordinate (Mi) at ({2*cos(\t)},{4-2*sin(\t)});
+    \fill[ground] (-0.3,-2.3) rectangle (0,5.2);
+    \draw[thick] (0,-2.3) -- (0,5.2);
+    \draw[member] (O1) -- (E1) -- (E2) -- (O2);
+    \node[pin] at (O1) {}; \node[pin] at (O2) {}; \node[pin] at (E1) {}; \node[pin] at (E2) {};
+    \draw[spring] (Mi) -- ({2*cos(\t)},5.4);
+    \node[right] at ({2*cos(\t)+0.15},5.0) {$k = 50$ lb/ft};
+    \fill (Mi) circle (1.6pt);
+    \draw[thick] ({2*cos(\t)-0.4},5.4) -- ({2*cos(\t)+0.4},5.4);
+    \fill[ground] ({2*cos(\t)-0.4},5.4) rectangle ({2*cos(\t)+0.4},5.6);
+    \draw[force] (E2) ++(0,-0.1) -- node[right] {$P$} ++(0,-1.0);
+    \draw[force, blue!70!black] (Mi) ++(-0.3,0.15) -- ++(0,0.75) node[left] {$F_s$};
+    % angle (lower link; upper link is parallel)
+    \draw[densely dotted] (O2) -- (1.5,0);
+    \draw (1.1,0) arc (0:-\t:1.1);
+    \node at ({1.35*cos(\t/2)},{-1.35*sin(\t/2)}) {$\theta$};
+    % lengths
+    \node[below, sloped, font=\small] at ($(O1)!0.18!(E1)$) {2 ft};
+    \node[below, sloped, font=\small] at ($(O1)!0.72!(E1)$) {2 ft};
+    \node[below, sloped, font=\small] at ($(O2)!0.5!(E2)$) {4 ft};
+    \node[left, font=\small] at ({4*cos(\t)},{2.7-4*sin(\t)}) {4 ft};
+    % coordinates
+    \draw[densely dotted] (O1) -- ({2*cos(\t)+1.0},4);
+    \draw[coord] ({2*cos(\t)+0.7},4) -- node[right] {$y_s$} ({2*cos(\t)+0.7},{4-2*sin(\t)});
+    \draw[densely dotted] (Mi) -- ({2*cos(\t)+0.85},{4-2*sin(\t)});
+    \draw[densely dotted] (O2) ++(1.5,0) -- ({4*cos(\t)+1.0},0);
+    \draw[coord] ({4*cos(\t)+0.7},0) -- node[right] {$y_P$} ({4*cos(\t)+0.7},{-4*sin(\t)});
+    \draw[densely dotted] (E2) -- ({4*cos(\t)+0.85},{-4*sin(\t)});
+\end{tikzpicture}
+\end{center}
+
+\textbf{Equations \& Solution:}
+
+Position coordinates (positive down) and spring force. The spring stretch equals the drop of the midpoint since it is unstretched at $\theta = 0^\circ$:
+\begin{align*}
+y_P &= 4\sin\theta & \delta y_P &= 4\cos\theta\,\delta\theta \\
+y_s &= 2\sin\theta & \delta y_s &= 2\cos\theta\,\delta\theta & F_s &= k\,y_s = 50(2\sin\theta) = 100\sin\theta\ \text{lb (up)}
+\end{align*}
+
+Virtual work. $P$ acts along $+y_P$; $F_s$ acts against $+y_s$:
+\begin{align*}
+\delta U = P\,\delta y_P - F_s\,\delta y_s &= 0 \\
+8(4\cos\theta)\,\delta\theta - 100\sin\theta\,(2\cos\theta)\,\delta\theta &= 0 \\
+\cos\theta\left(32 - 200\sin\theta\right) &= 0
+\end{align*}
+$\cos\theta = 0$ gives $\theta = 90^\circ$ (links hanging straight down), which is not the configuration shown. The other root:
+\[
+\sin\theta = \frac{32}{200} = 0.16 \quad\Rightarrow\quad \theta = 9.21^\circ
+\]
+
+\begin{finalanswer}
+$\theta = 9.21^\circ$
+\end{finalanswer}
+
+% =========================================================
+% PROBLEM 7
+% =========================================================
+\problem{7}{Uniform 4 m bar, $m = 80$ kg, slides smoothly on the floor at $A$. End $B$ is attached to a vertical spring ($k = 400$ N/m) anchored to the floor at the wall; the spring stays upright and is unstretched at $\theta = 90^\circ$. Find the equilibrium angles and their stability using potential energy.}
+
+\textbf{Sketch:} Datum at the floor. Spring length is the height of $B$; its unstretched length is the full 4 m.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.3]
+    \def\t{35}
+    \pgfmathsetmacro{\xa}{-4*cos(\t)}
+    \pgfmathsetmacro{\yb}{4*sin(\t)}
+    \coordinate (A) at (\xa,0);
+    \coordinate (B) at (0,\yb);
+    \coordinate (G) at ({\xa/2},{\yb/2});
+    \fill[ground] ({\xa-0.4},-0.25) rectangle (0.55,0);
+    \draw[thick] ({\xa-0.4},0) -- (0.3,0) -- (0.3,{\yb+0.8});
+    \fill[ground] (0.3,0) rectangle (0.55,{\yb+0.8});
+    \draw[spring] (0,0) -- node[left=4pt] {$k$} (B);
+    \draw[member] (A) -- (B);
+    \node[pin] at (B) {}; \node[pin] at (0,0) {};
+    \node[above left] at (A) {$A$};
+    \node[above left] at (B) {$B$};
+    \draw (\xa+0.8,0) arc (0:\t:0.8);
+    \node at ({\xa+1.05*cos(\t/2)},{1.05*sin(\t/2)}) {$\theta$};
+    \fill (G) circle (1.8pt) node[above left] {$G$};
+    \draw[force] (G) -- node[pos=0.75, right] {$W$} ++(0,-0.8);
+    \draw[coord] ({\xa/2+0.95},0) -- node[right] {$y_G$} ({\xa/2+0.95},{\yb/2});
+    \draw[densely dotted] (G) -- ({\xa/2+1.1},{\yb/2});
+    \draw[coord] (0.9,0) -- node[right] {$4\sin\theta$} (0.9,\yb);
+    \draw[densely dotted] (0.55,\yb) -- (1.05,\yb);
+    \node[below, font=\small] at ({\xa/2},-0.3) {datum};
+    \node[above, sloped, font=\small] at ($(A)!0.8!(B)$) {4 m};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Equations \& Solution:}
+
+Geometry and loads:
+\begin{align*}
+W &= 80(9.81) = 784.8\ \text{N} \\
+y_G &= 2\sin\theta \\
+s &= 4 - 4\sin\theta = 4(1-\sin\theta)\quad(\text{compression})
+\end{align*}
+
+Potential energy:
+\begin{align*}
+V &= V_e + V_g = \tfrac12 k s^2 + W y_G \\
+&= \tfrac12(400)(16)(1-\sin\theta)^2 + 784.8(2\sin\theta) \\
+&= 3200(1-\sin\theta)^2 + 1569.6\sin\theta
+\end{align*}
+
+Equilibrium, $dV/d\theta = 0$:
+\begin{align*}
+\frac{dV}{d\theta} &= -6400(1-\sin\theta)\cos\theta + 1569.6\cos\theta \\
+&= \cos\theta\left(6400\sin\theta - 4830.4\right) = 0
+\end{align*}
+\[
+\cos\theta = 0 \;\Rightarrow\; \theta = 90^\circ \qquad\qquad
+\sin\theta = \frac{4830.4}{6400} = 0.7548 \;\Rightarrow\; \theta = 49.0^\circ
+\]
+
+Stability, by the product rule on $dV/d\theta$:
+\[
+\frac{d^2V}{d\theta^2} = -\sin\theta\left(6400\sin\theta - 4830.4\right) + 6400\cos^2\theta
+\]
+\begin{align*}
+\theta = 90^\circ:&\quad \frac{d^2V}{d\theta^2} = -1(6400 - 4830.4) + 0 = -1569.6 < 0 \;\Rightarrow\; \text{unstable} \\
+\theta = 49.0^\circ:&\quad \frac{d^2V}{d\theta^2} = 0 + 6400\cos^2(49.0^\circ) = 6400(0.4303) = 2754 > 0 \;\Rightarrow\; \text{stable}
+\end{align*}
+At $49.0^\circ$ the first term drops out because $6400\sin\theta - 4830.4 = 0$ there.
+
+\begin{finalanswer}
+$\theta = 90^\circ$ (unstable) \qquad $\theta = 49.0^\circ$ (stable)
+\end{finalanswer}
+
+% =========================================================
+% PROBLEM 8
+% =========================================================
+\problem{8}{Two 2 ft bars, $W = 8$ lb each, pinned at $B$. $A$ is pinned and $C$ is on a roller. Spring between $A$ and $C$ has unstretched length 1 ft. Find $k$ that holds the bars at $\theta = 30^\circ$ using potential energy.}
+
+\textbf{Sketch:} Datum through $A$ and $C$. Each bar's center of gravity sits at mid-height of $B$.
+
+\begin{center}
+\begin{tikzpicture}[scale=2.3]
+    \def\t{30}
+    \coordinate (A) at (0,0);
+    \coordinate (B) at ({2*cos(\t)},{2*sin(\t)});
+    \coordinate (C) at ({4*cos(\t)},0);
+    \coordinate (G1) at ({cos(\t)},{sin(\t)});
+    \coordinate (G2) at ({3*cos(\t)},{sin(\t)});
+    \fill[ground] (-0.3,-0.28) rectangle ({4*cos(\t)+0.3},-0.18);
+    \draw[thick] (-0.3,-0.18) -- ({4*cos(\t)+0.3},-0.18);
+    \fill[black!15] (-0.1,-0.18) -- (0,0) -- (0.1,-0.18) -- cycle;
+    \draw ({4*cos(\t)},-0.09) circle (0.09);
+    \draw[spring] (A) -- node[above=3pt] {$k$} (C);
+    \draw[member] (A) -- (B) -- (C);
+    \node[pin] at (A) {}; \node[pin] at (B) {}; \node[pin] at (C) {};
+    \node[left=3pt] at (A) {$A$};
+    \node[above=3pt] at (B) {$B$};
+    \node[above right=1pt] at (C) {$C$};
+    \draw (0.45,0) arc (0:\t:0.45);
+    \node at ({0.6*cos(\t/2)},{0.6*sin(\t/2)}) {$\theta$};
+    \fill (G1) circle (0.9pt); \fill (G2) circle (0.9pt);
+    \draw[force] (G1) -- node[pos=0.6, right] {$W$} ++(0,-0.38);
+    \draw[force] (G2) -- node[pos=0.6, left] {$W$} ++(0,-0.38);
+    \draw[dim] (0,-0.45) -- node[below] {$x_{AC} = 4\cos\theta$} ({4*cos(\t)},-0.45);
+    \draw[thin] (0,-0.3) -- (0,-0.55) ({4*cos(\t)},-0.3) -- ({4*cos(\t)},-0.55);
+    \draw[coord] ({4*cos(\t)+0.45},0) -- node[right] {$y_G = \sin\theta$} ({4*cos(\t)+0.45},{sin(\t)});
+    \draw[densely dotted] (G2) -- ({4*cos(\t)+0.55},{sin(\t)});
+    \node[above, sloped, font=\small] at ($(A)!0.28!(B)$) {2 ft};
+    \node[above, sloped, font=\small] at ($(B)!0.72!(C)$) {2 ft};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Equations \& Solution:}
+
+Geometry:
+\begin{align*}
+x_{AC} &= 2(2\cos\theta) = 4\cos\theta \\
+s &= x_{AC} - 1 = 4\cos\theta - 1 \\
+y_G &= 1\sin\theta \quad(\text{both bars})
+\end{align*}
+
+Potential energy:
+\begin{align*}
+V &= V_e + V_g = \tfrac12 k s^2 + 2W y_G \\
+&= \tfrac12 k\left(4\cos\theta - 1\right)^2 + 2(8)\sin\theta \\
+&= \tfrac12 k\left(4\cos\theta - 1\right)^2 + 16\sin\theta
+\end{align*}
+
+Equilibrium, $dV/d\theta = 0$:
+\begin{align*}
+\frac{dV}{d\theta} &= k\left(4\cos\theta - 1\right)(-4\sin\theta) + 16\cos\theta = 0 \\
+k &= \frac{16\cos\theta}{4\sin\theta\left(4\cos\theta - 1\right)}
+\end{align*}
+
+At $\theta = 30^\circ$:
+\[
+k = \frac{16(0.8660)}{4(0.5)\left(4(0.8660) - 1\right)} = \frac{13.856}{2(2.464)} = 2.812\ \text{lb/ft}
+\]
+
+\begin{finalanswer}
+$k = 2.81\ \text{lb/ft}$
+\end{finalanswer}
+
+\end{document}

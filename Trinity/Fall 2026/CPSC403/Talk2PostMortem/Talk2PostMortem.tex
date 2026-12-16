@@ -1,0 +1,58 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.75in,footskip=0.35in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{parskip}
+
+\definecolor{charcoal}{HTML}{2B2B2B}
+\definecolor{meta}{HTML}{5F5F5F}
+\definecolor{rule}{HTML}{B5B5B5}
+\color{charcoal}
+
+\setlength{\parskip}{0.4em}
+\titleformat{\section}{\normalfont\bfseries\color{charcoal}}{}{0pt}{}[{\color{rule}\titlerule[0.4pt]}]
+\titlespacing*{\section}{0pt}{0.6em}{0.3em}
+\setlist{leftmargin=1.3em,itemsep=0.15em,topsep=0.2em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{meta}Post-Mortem 2}
+\fancyfoot[R]{\small\color{meta}\thepage}
+
+\begin{document}
+
+{\Large\bfseries Post-Mortem 2: PacePilot Midyear Talk}\par
+\vspace{0.15em}
+{\small\color{meta}Sean Balbale \textperiodcentered\ CPSC 403 \textperiodcentered\ Presented December 8, 2026 with Zoe Davidow and Kayla Walsh McCarter}\par
+\vspace{0.2em}
+
+\section{What I intended}
+Heart rate is a bad pacing signal on its own. It lags effort, and 178 bpm doesn't tell you how much hard work you have left. PacePilot takes Skiba's W$'$ balance model, rewrites it for heart rate (H$'$), and runs it on an nRF52840 with a GRU that predicts HR 20 s ahead. No phone. I also wanted it clear that H$'$ hasn't been validated yet; that's the spring work.
+
+\section{What landed}
+Delivery. I was told it looked good and was well spoken, same as Presentation 1. The visuals were also better than in October: a photo of the actual board next to schematic rev C, and the real firmware booting and pairing in Renode.
+
+\section{What did not land}
+We ran 10:41 in a 10 minute slot, and the text was too small to read. When a slide had too much on it, we shrank the type instead of cutting. Slides 2, 3, and 5 were the worst, and on slide 5 a heading overlaps its own body text.
+
+A few people said it got too technical, and the way they described it was engaged at the start, a little lost in the middle, and engaged again toward the end. I'd keep the technical content. The whole project is the move from W$'$ to H$'$, and without slides 6 and 7 it looks like a heart-rate monitor with an LED bar. We also explained the idea behind each equation before showing it. The problem is more the order. Slides 4 through 8 are five technical slides in a row (schematic, architecture, two math slides, forecaster), and nothing ties back to the athlete until the interface slide.
+
+\section{What I will change for the preliminary faculty pitch}
+\begin{enumerate}
+  \item Set a minimum text size and check every slide from the back row. If it doesn't fit, cut it or split the slide.
+  \item Break up the technical stretch by tying back to the athlete partway through, for example showing what the LED bar does right after the H$'$ math. Keep the content, change the order.
+  \item Rehearse together with a timer and give each speaker a time budget, totaling 9:30.
+\end{enumerate}
+
+\section{Against what I said after Presentation 1}
+I listed five changes. Real photos instead of drawings: done. More concrete material: done, with the forecaster numbers (4.7 bpm average error) and the Renode demo. Rehearsing to the runtime: I went from short to 41 seconds over, so the content problem is fixed but the timing isn't. One heading, one line, and an image per slide: partly. Instead of splitting crowded slides we made the text smaller, which is the same problem as October with a different complaint attached. Having the audience repeat the takeaway: we ended on a question instead (``How would you check a fatigue model without a lab?''), which gets people talking but doesn't tell me what stuck.
+
+\section{Against my September talk analysis}
+I said the DEF CON transit card talk rushed its XOR explanation and should have cut the disclosure section to make room. I still think that, and it's the same reason I want to keep our math. But it's an easier call from the audience. With ten minutes and three speakers we had to choose between going over and cutting the model, and we went over. I also said those speakers made themselves the heroes. Slides 4 through 8 are mostly about what we built, so that's true of us too. For the faculty pitch the athlete should be the hero.
+
+\end{document}
