@@ -1,0 +1,653 @@
+\documentclass[11pt]{article}
+
+% ---------- Packages ----------
+\usepackage[margin=0.9in,top=0.75in,bottom=0.85in]{geometry}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\sisetup{inter-unit-product=\ensuremath{{}\cdot{}}}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tabularx}
+\usepackage{needspace}
+
+% ---------- Toggle: \reviewfalse hides the "Your exam" boxes ----------
+\newif\ifreview
+\reviewtrue
+
+% ---------- Look ----------
+\definecolor{ink}{HTML}{2B2B2B}
+\definecolor{react}{HTML}{1F5FA8}
+\definecolor{mid}{HTML}{5A5A5A}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\AtBeginDocument{\abovedisplayskip=4pt plus 2pt\belowdisplayskip=4pt plus 2pt
+  \abovedisplayshortskip=2pt\belowdisplayshortskip=4pt\jot=2pt}
+\usepackage{etoolbox}
+\AtBeginEnvironment{center}{\setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}}
+\titleformat{\section}{\large\bfseries}{}{0pt}{}[\vspace{-13pt}\rule{\linewidth}{0.4pt}\vspace{-4pt}]
+\titlespacing*{\section}{0pt}{0pt}{4pt}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{mid}ENGR 225 exam answer key}
+\fancyfoot[R]{\small\color{mid}\thepage}
+
+% ---------- Structure ----------
+% \problem{Exam}{Number}{Points}{Question text}
+\newcommand{\problem}[4]{\clearpage\section{Exam #1, Problem #2 \hfill\normalfont\normalsize\color{mid}#3 points}%
+  \textbf{#2.}\ #4\par}
+% Step heading: stays in the same paragraph when an equation follows, to avoid a blank gap
+\makeatletter
+\newcommand{\step}[1]{\par\needspace{5\baselineskip}\vspace{2pt}\textbf{#1}%
+  \@ifnextchar\begin{}{\@ifnextchar\[{}{\par}}}
+\makeatother
+\newtcolorbox{finalanswer}{colback=white,colframe=ink,coltext=ink,boxrule=1pt,arc=0pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,before skip=8pt,after skip=8pt}
+\newtcolorbox{reviewbox}[1]{colback=black!4,colframe=black!4,coltext=ink,arc=0pt,boxrule=0pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=8pt,
+  fontupper=\small,before upper={\textbf{Your exam: #1}\par\vspace{2pt}}}
+\newcommand{\review}[2]{\ifreview\begin{reviewbox}{#1}#2\end{reviewbox}\fi}
+\setlist[itemize]{leftmargin=1.2em,itemsep=1pt,topsep=1pt,parsep=0pt}
+
+% ---------- TikZ helpers ----------
+\tikzset{every picture/.style={color=ink,line cap=round,font=\small},
+  load/.style={-{Stealth[length=6pt]},very thick},
+  rxn/.style={-{Stealth[length=6pt]},very thick,color=react},
+  dim/.style={{Stealth[length=4pt]}-{Stealth[length=4pt]},thin},
+  ext/.style={densely dotted,thin},
+  member/.style={line width=2.2pt},
+  beam/.style={fill=black!12,thick}}
+% ground hatch, centred at (x,y): \ground{x}{y}{half-width}
+\newcommand{\ground}[3]{\draw[thick] (#1-#3,#2)--(#1+#3,#2);
+  \fill[pattern=north east lines,pattern color=ink] (#1-#3,#2-0.15) rectangle (#1+#3,#2);}
+\newcommand{\pin}[2]{\draw[thick,fill=white] (#1,#2)--(#1-0.2,#2-0.32)--(#1+0.2,#2-0.32)--cycle;
+  \ground{#1}{#2-0.32}{0.38}}
+\newcommand{\roller}[2]{\draw[thick,fill=white] (#1,#2-0.16) circle (0.16);\ground{#1}{#2-0.32}{0.38}}
+\newcommand{\figtitle}[1]{{\small\color{mid}#1}}
+
+\begin{document}
+
+% =========================================================
+{\Large\bfseries ENGR 225 Mechanics I: Exam Answer Key}\\[2pt]
+{\small\color{mid}Exams 1--3, Fall 2026 \;|\; Prof.\ Clayton Byers \;|\; Sean Balbale}
+
+\section{Answers at a glance}
+{\small\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+ & Topic & Answer & Score\\\midrule
+1.1 & Angle between lines & $\theta=69.4^\circ$ & 10/10\\
+1.2 & Beam reactions & $B_x=0$, $B_y=\SI{40.0}{kN}\uparrow$, $C_y=\SI{40.0}{kN}\uparrow$ & 5/15\\
+1.3 & Beam and cable & $T=\SI{708}{N}$, $A_x=\SI{542}{N}\leftarrow$, $A_y=\SI{799}{N}\uparrow$ & 3/10\\
+1.4 & Single resultant & $F_R=\SI{19.4}{kN}$, $1.86^\circ$ below $+x$, \SI{6.59}{m} above $A$ & 5/15\\\midrule
+2.1 & Truss, joints (N) & $AB=300$ C, $AD=36.4$ T, $BD=47.9$ C, $BC=570$ C, $CD=331$ T & 10/15\\
+2.2 & Truss, sections (kN) & $BC=27.7$ C, $CG=1.60$ C, $EG=29.5$ T & 5/10\\
+2.3 & Shear and moment & $M_{max}=\SI{2300}{N.m}$ at \SI{6}{m}; $M_{min}=0$ at \SI{0}{m} and \SI{9}{m} & 15/30\\\midrule
+3.1 & Moment of inertia & $I_x=\SI{10.7}{in^4}$, $k_x=\SI{0.943}{in}$ & 3/10\\
+3.2 & Composite centroid & $(\bar x,\bar y)=(45.1,\,33.6)$ mm & 15/15\\
+3.3 & Slip or tip & $\mu_s=0.125$ & 15/15\\
+3.4 & Belt friction & $x=\SI{0.692}{m}$ & 3/10\\
+\bottomrule
+\end{tabularx}}
+
+\vspace{4pt}
+Exam 1: 23/50. \quad Exam 2: 30/55. \quad Exam 3: 36/50.
+
+In the figures, applied loads are dark and \textcolor{react}{unknown reactions and internal forces are blue}. Counterclockwise moments are positive, and $g=\SI{9.81}{m/s^2}$.
+
+\ifreview
+\section{Where the points went}
+\begin{enumerate}[leftmargin=1.4em,itemsep=3pt,topsep=0pt]
+\item \textbf{The moment equation was missing or incomplete} (1.2, 1.3, 1.4, 2.1, 3.4). This is the biggest one. Name the point, then go through the FBD and give every force and couple a term.
+\item \textbf{Pins were given a moment} (1.2, 1.3). A pin gives $A_x$ and $A_y$ only. Only a fixed support gives a moment.
+\item \textbf{Loads were put in the wrong place} (1.2, 1.3, 1.4). A distributed load acts at the centroid of its own shape, and a uniform beam's weight acts at its midpoint.
+\item \textbf{The constant of integration was dropped} (2.3). $V$ starts at the left reaction, not at zero.
+\item \textbf{A minus became a plus in the arithmetic} (1.3, 1.4). Both times the line was set up with a subtraction and the calculator got an addition.
+\end{enumerate}
+\fi
+
+% =========================================================
+% EXAM 1
+% =========================================================
+\problem{1}{1}{10}{Determine the angle $\theta$ between lines $BA$ and $BC$.}
+\begin{center}
+\begin{tikzpicture}[x={(-0.86cm,-0.36cm)},y={(0.86cm,-0.5cm)},z={(0cm,1cm)}]
+  \draw[->] (0,0,0)--(5.2,0,0) node[left]{$x$};
+  \draw[->] (0,-1.8,0)--(0,4.4,0) node[right]{$y$};
+  \draw[->] (0,0,0)--(0,0,2.8) node[above]{$z$};
+  \coordinate (A) at (3,-1,2); \coordinate (B) at (0,2,0); \coordinate (C) at (4,3,-1);
+  \draw[ext] (A)--(3,-1,0)--(0,-1,0) (3,-1,0)--(3,0,0);
+  \draw[ext] (C)--(4,3,0)--(0,3,0) (4,3,0)--(4,0,0);
+  \draw[member] (A)--(B)--(C);
+  \fill (A) circle (2pt) node[above left]{$A$} (B) circle (2pt) node[above right]{$B$} (C) circle (2pt) node[below]{$C$};
+  \node[left] at (3,-1,1) {\SI{2}{m}};
+  \node[above,xshift=-4pt] at (1.9,-1,0) {\SI{3}{m}};
+  \node[below left,inner sep=1pt] at (3,-0.5,0) {\SI{1}{m}};
+  \node[above right,inner sep=1pt] at (0,0.9,0) {\SI{2}{m}};
+  \node[above right,inner sep=1pt] at (0,2.65,0) {\SI{1}{m}};
+  \node[below right,inner sep=2pt] at (1.8,3,0) {\SI{4}{m}};
+  \node[below left,inner sep=1pt] at (4,1.6,0) {\SI{3}{m}};
+  \node[left] at (4,3,-0.5) {\SI{1}{m}};
+  \path (B) -- ($(B)!0.27!(A)$) coordinate (p) (B) -- ($(B)!0.3!(C)$) coordinate (q);
+  \draw (p) to[bend right=35] node[left]{$\theta$} (q);
+\end{tikzpicture}
+\end{center}
+\step{Position vectors from $B$}
+Reading the figure: $A=(3,-1,2)$, $B=(0,2,0)$, $C=(4,3,-1)$ m.
+\begin{align*}
+\vec r_{BA}&=3\hat\imath-3\hat\jmath+2\hat k\ \text{m}, & |\vec r_{BA}|&=\sqrt{3^2+3^2+2^2}=\sqrt{22}\ \text{m}\\
+\vec r_{BC}&=4\hat\imath+1\hat\jmath-1\hat k\ \text{m}, & |\vec r_{BC}|&=\sqrt{4^2+1^2+1^2}=\sqrt{18}\ \text{m}
+\end{align*}
+\step{Dot product}
+\begin{align*}
+\vec r_{BA}\cdot\vec r_{BC}&=(3)(4)+(-3)(1)+(2)(-1)=\SI{7}{m^2}\\
+\cos\theta&=\frac{\vec r_{BA}\cdot\vec r_{BC}}{|\vec r_{BA}||\vec r_{BC}|}=\frac{7}{\sqrt{22}\sqrt{18}}=0.352
+\end{align*}
+\begin{finalanswer}$\theta=69.4^\circ$\end{finalanswer}
+\review{10/10}{Correct. Both vectors start at $B$, which is what makes the angle come out right.}
+
+% ---------------------------------------------------------
+\problem{1}{2}{15}{Determine the reaction forces at points $B$ and $C$.}
+\begin{center}
+\begin{tikzpicture}[x=0.78cm,y=0.66cm]
+  \draw[beam] (0,0) rectangle (14,0.35);
+  \pin{4}{0}\roller{14}{0}
+  \draw[load] (2,2.6)--(2,0.38) node[pos=0,right]{\SI{20}{kN}};
+  \draw[load] (-0.35,-0.25) arc[start angle=235,end angle=55,radius=0.62];
+  \node[above] at (-0.4,1.05) {\SI{100}{kN.m}};
+  \draw[thick] (4,0.35)--(11,2.6)--(14,0.35);
+  \foreach \x/\h in {5.75/0.91,7.5/1.475,9.25/2.04,11/2.6,12.5/1.475} \draw[-{Stealth[length=5pt]},thick] (\x,\h)--(\x,0.38);
+  \node[above] at (11,2.6) {\SI{12}{kN/m}};
+  \node[below] at (0,-0.05){$A$}; \node[left] at (3.75,-0.3){$B$}; \node[right] at (14.25,-0.15){$C$};
+  \foreach \x in {0,2,4,11,14} \draw[ext] (\x,-0.75)--(\x,-1.6);
+  \draw[dim] (0,-1.4)--(2,-1.4) node[midway,below]{\SI{2}{m}};
+  \draw[dim] (2,-1.4)--(4,-1.4) node[midway,below]{\SI{2}{m}};
+  \draw[dim] (4,-1.4)--(11,-1.4) node[midway,below]{\SI{7}{m}};
+  \draw[dim] (11,-1.4)--(14,-1.4) node[midway,below]{\SI{3}{m}};
+\end{tikzpicture}
+
+\vspace{4pt}\figtitle{Free-body diagram}\par
+\begin{tikzpicture}[x=0.78cm,y=0.66cm]
+  \draw[beam] (0,0) rectangle (14,0.25);
+  \draw[load] (-0.35,-0.3) arc[start angle=235,end angle=55,radius=0.62];
+  \node[above] at (-0.4,0.95) {\SI{100}{kN.m}};
+  \draw[load] (2,1.7)--(2,0.28) node[pos=0,above]{\SI{20}{kN}};
+  \draw[load] (8.667,1.7)--(8.667,0.28) node[pos=0,above]{\SI{42}{kN}};
+  \draw[load] (12,1.7)--(12,0.28) node[pos=0,above]{\SI{18}{kN}};
+  \draw[rxn] (4,-1.3)--(4,-0.03) node[pos=0,right]{$B_y$};
+  \draw[rxn] (2.6,-0.35)--(3.95,-0.35) node[pos=0.35,below]{$B_x$};
+  \draw[rxn] (14,-1.3)--(14,-0.03) node[pos=0,right]{$C_y$};
+  \draw[dim] (2,-1.75)--(4,-1.75) node[midway,below]{\SI{2}{m}};
+  \draw[dim] (4,-1.75)--(8.667,-1.75) node[midway,below]{\SI{4.667}{m}};
+  \draw[dim] (4,-2.6)--(12,-2.6) node[midway,below]{\SI{8}{m}};
+  \draw[dim] (4,-3.45)--(14,-3.45) node[midway,below]{\SI{10}{m}};
+  \draw[ext] (4,-1.4)--(4,-3.5) (8.667,0)--(8.667,-1.8) (12,0)--(12,-2.65) (14,-1.4)--(14,-3.5) (2,0)--(2,-1.8);
+\end{tikzpicture}
+\end{center}
+\step{Distributed load: split it into two triangles}
+\begin{align*}
+F_1&=\tfrac12(\SI{7}{m})(\SI{12}{kN/m})=\SI{42}{kN} &&\text{at } \tfrac23(7)=\SI{4.667}{m}\text{ right of }B\\
+F_2&=\tfrac12(\SI{3}{m})(\SI{12}{kN/m})=\SI{18}{kN} &&\text{at } 7+\tfrac13(3)=\SI{8}{m}\text{ right of }B
+\end{align*}
+\step{Moments about $B$ (removes $B_x$ and $B_y$)}
+\begin{align*}
+\sum M_B=0:\quad -100+20(2)-42(4.667)-18(8)+C_y(10)&=0\\
+C_y&=\frac{400}{10}=\SI{40.0}{kN}
+\end{align*}
+\step{Force balance}
+\begin{align*}
+\sum F_x=0:\quad B_x&=0\\
+\sum F_y=0:\quad B_y+40-20-42-18&=0\quad\Rightarrow\quad B_y=\SI{40.0}{kN}
+\end{align*}
+\begin{finalanswer}$B_x=0,\qquad B_y=\SI{40.0}{kN}\uparrow,\qquad C_y=\SI{40.0}{kN}\uparrow$\end{finalanswer}
+\review{5/15}{\begin{itemize}
+\item The \SI{60}{kN} total was right, but you put it at the middle of the \SI{10}{m} span. The load isn't symmetric, so it acts \SI{5.67}{m} from $B$. Splitting it into two triangles avoids the question.
+\item You gave the pin at $B$ a moment $M_B$. A pin gives $B_x$ and $B_y$ only.
+\item You turned the \SI{100}{kN.m} couple into a \SI{25}{kN} force at $A$. A couple stays a couple: it goes into $\sum M$ as $-100$ about any point and never into $\sum F$.
+\item Your $\sum M$ left out the \SI{20}{kN} and \SI{60}{kN} loads, and your $\sum F$ had moments in it. Check that every term in a line has the same units.
+\end{itemize}}
+
+% ---------------------------------------------------------
+\problem{1}{3}{10}{The uniform beam $ABC$ is pinned at $A$ and has a cable connected to $B$ and $C$ that passes over a smooth pulley. If the beam has a mass of \SI{200}{kg}, determine the tension in cable $BC$ and the reaction forces at $A$.}
+\begin{center}
+\begin{tikzpicture}[x=0.68cm,y=0.68cm]
+  \draw[beam] (0,-0.15) rectangle (10,0.15);
+  \draw[thick] (-0.45,-0.9)--(-0.45,0.9); \fill[pattern=north east lines,pattern color=ink] (-0.7,-0.9) rectangle (-0.45,0.9);
+  \draw[thick,fill=white] (0,0)--(-0.45,0.25)--(-0.45,-0.25)--cycle;
+  \coordinate (P) at (9.6,3.36);
+  \draw[thick] (P) circle (0.4); \fill (P) circle (1.5pt);
+  \draw[thick] (6,0.15)--($(P)+(130:0.4)$) (10,0.15)--(10,3.36);
+  \draw[thick] (P)--(9.6,4.15); \draw[thick] (8.9,4.15)--(10.3,4.15); \fill[pattern=north east lines,pattern color=ink] (8.9,4.15) rectangle (10.3,4.38);
+  \draw (7.1,0.15) arc[start angle=0,end angle=40,radius=1.1]; \node at (7.65,0.72) {$40^\circ$};
+  \node[above right] at (0,0.1){$A$}; \node[above left] at (6,0.1){$B$}; \node[right] at (10.05,0.1){$C$};
+  \foreach \x in {0,6,10} \draw[ext] (\x,-0.2)--(\x,-1.1);
+  \draw[dim] (0,-0.95)--(6,-0.95) node[midway,below]{\SI{6}{m}};
+  \draw[dim] (6,-0.95)--(10,-0.95) node[midway,below]{\SI{4}{m}};
+\end{tikzpicture}
+
+\vspace{4pt}\figtitle{Free-body diagram}\par
+\begin{tikzpicture}[x=0.68cm,y=0.68cm]
+  \draw[beam] (0,-0.12) rectangle (10,0.12);
+  \draw[rxn] (-1.6,0)--(-0.05,0) node[pos=0,left]{$A_x$};
+  \draw[rxn] (0,-1.6)--(0,-0.15) node[pos=0,left]{$A_y$};
+  \draw[load] (5,-0.12)--(5,-1.6) node[below]{$W=\SI{1962}{N}$};
+  \draw[rxn] (6,0.12)--++(40:2) node[right]{$T$};
+  \draw[rxn] (10,0.12)--(10,1.9) node[right]{$T$};
+  \draw (6.9,0.12) arc[start angle=0,end angle=40,radius=0.9]; \node at (7.35,0.5) {\footnotesize$40^\circ$};
+  \draw[dim] (0,0.95)--(5,0.95) node[midway,above]{\SI{5}{m}};
+  \draw[ext] (0,0.12)--(0,1.05) (5,0.12)--(5,1.05);
+\end{tikzpicture}
+\end{center}
+The pulley is smooth, so the same $T$ pulls on the beam at both $B$ and $C$. The weight acts at the midpoint, \SI{5}{m} from $A$.
+\step{Moments about $A$}
+\begin{align*}
+\sum M_A=0:\quad (T\sin40^\circ)(\SI{6}{m})+T(\SI{10}{m})-(\SI{1962}{N})(\SI{5}{m})&=0\\
+T=\frac{9810}{6\sin40^\circ+10}=\frac{9810}{13.86}&=\SI{708}{N}
+\end{align*}
+\step{Force balance}
+\begin{align*}
+\sum F_x=0:\quad A_x+T\cos40^\circ&=0 &&\Rightarrow\; A_x=\SI{-542}{N}\\
+\sum F_y=0:\quad A_y+T\sin40^\circ+T-1962&=0 &&\Rightarrow\; A_y=\SI{799}{N}
+\end{align*}
+\begin{finalanswer}$T=\SI{708}{N},\qquad A_x=\SI{542}{N}\leftarrow,\qquad A_y=\SI{799}{N}\uparrow$\end{finalanswer}
+\review{3/10}{\begin{itemize}
+\item You put the weight at $C$, \SI{10}{m} out. The beam is uniform, so it acts at \SI{5}{m}.
+\item You set $T$ equal to the full weight. $T$ is unknown, and the pin carries some of the load.
+\item The cable also pulls up at $C$. That $+10T$ term is missing from your moment sum.
+\item You gave the pin a moment $M_A$. For a pin, $\sum M_A=0$ contains only the loads.
+\item Arithmetic: $19.6-7.56+M_A=0$ gives $M_A=-12.0$, not $-27.16$. You added where the line says subtract.
+\end{itemize}}
+
+% ---------------------------------------------------------
+\problem{1}{4}{15}{Replace the force system acting on the frame by a single resultant force, and specify where along the member $AB$ it acts, measured from point $A$. Set $w(x)=0.2x^3$ kN/m.}
+\begin{center}
+\begin{minipage}[t]{0.5\linewidth}\centering\figtitle{Given}\par
+\begin{tikzpicture}[x=0.55cm,y=0.5cm]
+  \draw[beam] (-0.12,0) rectangle (0.12,9); \draw[beam] (0.12,5.88) rectangle (3.12,6.12);
+  \ground{0}{0}{1}
+  \draw[load] (-2.2,9)--(-0.15,9) node[pos=0,left]{\SI{10}{kN}};
+  \draw[load] ($(-0.15,3)+(200:2.2)$)--(-0.15,3) node[pos=0,left]{\SI{10}{kN}};
+  \draw (-0.12,1.7) arc[start angle=270,end angle=200,radius=1.3]; \node at (-1.15,1.55){$70^\circ$};
+  \draw[thick] plot[domain=0:3,samples=30] (\x+0.12,{6.12+0.08*\x*\x*\x});
+  \foreach \x in {1.8,2.4,3} \draw[-{Stealth[length=4pt]},thick] (\x+0.12,{6.12+0.08*\x*\x*\x})--(\x+0.12,6.14);
+  \node[left] at (2.6,7.8){$w(x)$};
+  \node[above] at (0,9.05){$B$}; \node[below] at (0,-0.25){$A$};
+  \draw[dim] (0.12,5.1)--(3.12,5.1) node[midway,below]{\SI{3}{m}}; \draw[ext] (3.12,5.85)--(3.12,4.9);
+  \draw[dim] (3.9,0)--(3.9,3) node[midway,right]{\SI{3}{m}};
+  \draw[dim] (3.9,3)--(3.9,6) node[midway,right]{\SI{3}{m}};
+  \draw[dim] (3.9,6)--(3.9,9) node[midway,right]{\SI{3}{m}};
+  \draw[ext] (0.15,3)--(4.1,3) (3.15,6)--(4.1,6) (0.15,9)--(4.1,9) (1,0)--(4.1,0);
+\end{tikzpicture}\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}\centering\figtitle{Equivalent single force}\par
+\begin{tikzpicture}[x=0.55cm,y=0.5cm]
+  \draw[beam] (-0.12,0) rectangle (0.12,9); \draw[beam] (0.12,5.88) rectangle (3.12,6.12);
+  \ground{0}{0}{1}
+  \draw[rxn] ($(-0.15,6.594)+(178.14:2.8)$)--(-0.15,6.594) node[pos=0,above,xshift=8pt]{$F_R=\SI{19.4}{kN}$};
+  \draw[dim] (-0.7,0)--(-0.7,6.594) node[midway,left]{$d=\SI{6.59}{m}$};
+  \node[above] at (0,9.05){$B$}; \node[below] at (0,-0.25){$A$};
+\end{tikzpicture}\end{minipage}
+\end{center}
+\step{Distributed load}
+\begin{align*}
+F_w&=\int_0^3 0.2x^3\,dx=\SI{4.05}{kN}\downarrow, &
+\bar x&=\frac{\int_0^3 x(0.2x^3)\,dx}{F_w}=\frac{9.72}{4.05}=\SI{2.40}{m}\text{ from }AB
+\end{align*}
+\step{Resultant force}
+The $70^\circ$ is measured from the vertical member, so $\sin$ goes with $x$ and $\cos$ with $y$.
+\begin{align*}
+F_{Rx}&=10+10\sin70^\circ=\SI{19.40}{kN}\\
+F_{Ry}&=10\cos70^\circ-4.05=\SI{-0.630}{kN}\\
+F_R&=\sqrt{19.40^2+0.630^2}=\SI{19.4}{kN},\qquad \theta=\tan^{-1}\frac{0.630}{19.40}=1.86^\circ\text{ below }{+x}
+\end{align*}
+\step{Resultant moment about $A$}
+\[
+M_{RA}=-10(9)-(10\sin70^\circ)(3)-4.05(2.40)=\SI{-127.9}{kN.m}
+\]
+\step{Location on $AB$}
+Placing the force on $AB$ at height $d$, only $F_{Rx}$ has a moment arm about $A$:
+\[
+d\hat\jmath\times\vec F_R=-d\,F_{Rx}\hat k=M_{RA}\hat k\quad\Rightarrow\quad d=\frac{127.9}{19.40}=\SI{6.59}{m}
+\]
+\begin{finalanswer}$F_R=\SI{19.4}{kN}$ at $1.86^\circ$ below $+x$, acting on $AB$ at $d=\SI{6.59}{m}$ above $A$\end{finalanswer}
+\review{5/15}{\begin{itemize}
+\item Sine and cosine were swapped. Check where the angle is drawn from: $70^\circ$ from vertical means the force is mostly horizontal.
+\item $9.40-4.05=5.35$, not $13.45$. Same slip as Problem 3: you wrote a minus and added.
+\item You never summed moments about $A$, so there was nothing to solve for $d$. This is the step Prof.\ Byers wrote out at the bottom of your page.
+\item Not marked, but your sketch has the \SI{4.05}{kN} at \SI{2.25}{m}. That is $\tfrac34L$, which is for an $x^2$ load. For $x^3$ it is $\tfrac45L=\SI{2.40}{m}$.
+\end{itemize}}
+
+% =========================================================
+% EXAM 2
+% =========================================================
+\problem{2}{1}{15}{Determine the force in each member of the truss system, and state whether they are in tension or compression. The truss is pinned at $A$ and has a roller at $C$. Set $\ell_1=\SI{6}{m}$, $\ell_2=\SI{5}{m}$, $\ell_3=\SI{7}{m}$, $F_1=\SI{500}{N}$, and $F_2=\SI{300}{N}$.}
+\begin{center}
+\begin{minipage}[t]{0.5\linewidth}\centering\figtitle{Given}\par
+\begin{tikzpicture}[x=0.4cm,y=0.4cm]
+  \coordinate (A) at (0,7);\coordinate (B) at (6,7);\coordinate (C) at (11,0);\coordinate (D) at (0,0);
+  \draw[thick,fill=white] (A)--(-0.7,7.45)--(-0.7,6.55)--cycle; \draw[thick] (-0.7,6.1)--(-0.7,7.9); \fill[pattern=north east lines,pattern color=ink] (-1.05,6.1) rectangle (-0.7,7.9);
+  \draw[thick,fill=white] (11,-0.36) circle (0.36); \draw[thick] (10.1,-0.72)--(11.9,-0.72); \fill[pattern=north east lines,pattern color=ink] (10.1,-1.05) rectangle (11.9,-0.72);
+  \draw[member] (A)--(B)--(C)--(D)--(A) (B)--(D);
+  \foreach \p in {A,B,C,D} \fill (\p) circle (2.5pt);
+  \draw[load] (6,9.3)--(6,7.2) node[pos=0,right]{$F_1$};
+  \draw[load] (-0.1,0)--(-2.2,0) node[above]{$F_2$};
+  \node[above] at (0.2,7.1){$A$};\node[above right] at (B){$B$};\node[above right] at (C){$C$};\node[below left] at (D){$D$};
+  \draw[ext] (0,-0.2)--(0,-2.2) (6,6.8)--(6,-2.2) (11,-1.1)--(11,-2.2) (6.3,7)--(13.2,7) (11.5,0)--(13.2,0);
+  \draw[dim] (0,-1.9)--(6,-1.9) node[midway,below]{$\ell_1$}; \draw[dim] (6,-1.9)--(11,-1.9) node[midway,below]{$\ell_2$};
+  \draw[dim] (12.8,0)--(12.8,7) node[midway,right]{$\ell_3$};
+\end{tikzpicture}\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}\centering\figtitle{Free-body diagram}\par
+\begin{tikzpicture}[x=0.4cm,y=0.4cm]
+  \coordinate (A) at (0,7);\coordinate (B) at (6,7);\coordinate (C) at (11,0);\coordinate (D) at (0,0);
+  \draw[thick] (A)--(B)--(C)--(D)--(A) (B)--(D);
+  \draw[load] (6,9.3)--(6,7.1) node[pos=0,right]{\SI{500}{N}};
+  \draw[load] (0,0)--(-2.2,0) node[above]{\SI{300}{N}};
+  \draw[rxn] (-2.2,7)--(-0.1,7) node[pos=0,above]{$A_x$};
+  \draw[rxn] (0,7.1)--(0,9.3) node[right]{$A_y$};
+  \draw[rxn] (11,-2.2)--(11,-0.1) node[pos=0,right]{$N_C$};
+  \node[below right] at (A){$A$};\node[above right] at (B){$B$};\node[above right] at (C){$C$};\node[below] at (D){$D$};
+\end{tikzpicture}\end{minipage}
+\end{center}
+\step{Reactions}
+\begin{align*}
+\sum M_A=0:&\quad N_C(11)-500(6)-300(7)=0 &&\Rightarrow\; N_C=\SI{463.6}{N}\\
+\sum F_y=0:&\quad A_y+463.6-500=0 &&\Rightarrow\; A_y=\SI{36.4}{N}\\
+\sum F_x=0:&\quad A_x-300=0 &&\Rightarrow\; A_x=\SI{300}{N}
+\end{align*}
+\step{Joints (every member drawn in tension, so a negative result means compression)}
+$BC$ has run 5, rise 7, length $\sqrt{74}$. $BD$ has run 6, rise 7, length $\sqrt{85}$.
+\begin{align*}
+\text{Joint }C:\quad \sum F_y&=\tfrac{7}{\sqrt{74}}F_{BC}+463.6=0 &&\Rightarrow\; F_{BC}=\SI{-569.8}{N}\\
+\sum F_x&=-\tfrac{5}{\sqrt{74}}F_{BC}-F_{CD}=0 &&\Rightarrow\; F_{CD}=\SI{331.2}{N}\\
+\text{Joint }D:\quad \sum F_x&=-300+331.2+\tfrac{6}{\sqrt{85}}F_{BD}=0 &&\Rightarrow\; F_{BD}=\SI{-47.9}{N}\\
+\sum F_y&=F_{AD}+\tfrac{7}{\sqrt{85}}F_{BD}=0 &&\Rightarrow\; F_{AD}=\SI{36.4}{N}\\
+\text{Joint }A:\quad \sum F_x&=300+F_{AB}=0 &&\Rightarrow\; F_{AB}=\SI{-300}{N}
+\end{align*}
+Check at $A$: $\sum F_y=A_y-F_{AD}=36.4-36.4=0$.
+\begin{finalanswer}$F_{AB}=\SI{300}{N}$ (C),\quad $F_{AD}=\SI{36.4}{N}$ (T),\quad $F_{BD}=\SI{47.9}{N}$ (C),\\[2pt]
+$F_{BC}=\SI{570}{N}$ (C),\quad $F_{CD}=\SI{331}{N}$ (T)\end{finalanswer}
+\review{10/15}{\begin{itemize}
+\item Your joint equations were right. What was missing was $\sum M_A=0$ for $N_C$. Without it you were one equation short, so you assumed $F_{BD}=0$.
+\item The assumption breaks your own equations. With $F_{BD}=0$ and $F_{CB}=614.5$, joint $C$ gives $F_{DC}=\SI{357}{N}$, but joint $D$ gave you \SI{300}{N}.
+\item $F_{AB}$ was never listed, and no member was labeled tension or compression. The question asks for both.
+\end{itemize}}
+
+% ---------------------------------------------------------
+\problem{2}{2}{10}{Determine the force in members $BC$, $CG$, and $EG$ of the truss and indicate whether they are in tension or compression. The truss is pinned at $A$ and has a roller at $D$.}
+\begin{center}
+\begin{tikzpicture}[x=0.27cm,y=0.27cm]
+  \coordinate (A) at (0,0);\coordinate (B) at (12,5);\coordinate (C) at (24,0);\coordinate (D) at (36,-5);\coordinate (E) at (24,-5);\coordinate (G) at (12,0);
+  \begin{scope}\draw[thick,fill=white] (A)--(-0.7,-1.1)--(0.7,-1.1)--cycle;\draw[thick] (-1.4,-1.1)--(1.4,-1.1);\fill[pattern=north east lines,pattern color=ink] (-1.4,-1.6) rectangle (1.4,-1.1);
+  \draw[thick,fill=white] (36,-5.55) circle (0.55);\draw[thick] (34.6,-6.1)--(37.4,-6.1);\fill[pattern=north east lines,pattern color=ink] (34.6,-6.6) rectangle (37.4,-6.1);\end{scope}
+  \draw[member] (A)--(B)--(C)--(D)--(E)--(G)--(A) (B)--(G)--(C)--(E);
+  \foreach \p in {A,B,C,D,E,G} \fill (\p) circle (2.3pt);
+  \draw[load] (12,8.6)--(12,5.3) node[pos=0,right]{\SI{10}{kN}};
+  \draw[load] (24,3.6)--(24,0.3) node[pos=0,right]{\SI{12}{kN}};
+  \draw[thick,dashed,color=mid] (18.6,5)--(16.6,-5) node[below]{cut};
+  \node[left] at (-0.3,0.4){$A$};\node[above left] at (B){$B$};\node[above right] at (C){$C$};\node[above right] at (D){$D$};\node[below] at (24,-5.3){$E$};\node[below left] at (G){$G$};
+  \draw[ext] (0,-1.8)--(0,-9) (12,-0.4)--(12,-9) (24,-7)--(24,-9) (36,-6.8)--(36,-9) (12.8,5)--(41,5) (25.6,0)--(41,0) (37.8,-5)--(41,-5);
+  \foreach \a in {0,12,24} \draw[dim] (\a,-8.4)--(\a+12,-8.4) node[midway,below]{\SI{12}{m}};
+  \draw[dim] (40,0)--(40,5) node[midway,right]{\SI{5}{m}};\draw[dim] (40,-5)--(40,0) node[midway,right]{\SI{5}{m}};
+\end{tikzpicture}
+
+\vspace{4pt}\figtitle{Free-body diagram of the right-hand piece (cut members drawn in tension)}\par
+\begin{tikzpicture}[x=0.27cm,y=0.27cm]
+  \coordinate (C) at (24,0);\coordinate (D) at (36,-5);\coordinate (E) at (24,-5);
+  \draw[member] (C)--(D)--(E)--(C);
+  \draw[rxn] (C)--++(157.38:6) node[above]{$F_{BC}$};
+  \draw[rxn] (C)--++(180:6) node[left]{$F_{CG}$};
+  \draw[rxn] (E)--++(157.38:6) node[left]{$F_{EG}$};
+  \draw[load] (24,3.6)--(24,0.2) node[pos=0,right]{\SI{12}{kN}};
+  \draw[rxn] (36,-8.6)--(36,-5.2) node[pos=0,right]{$N_D=\SI{11.33}{kN}$};
+  \foreach \p in {C,D,E} \fill (\p) circle (2.3pt);
+  \node[right] at (24.4,0.4){$C$};\node[right] at (D){$D$};\node[below] at (E){$E$};
+  \fill[color=mid] (12,0) circle (2pt) node[left]{$G$};
+\end{tikzpicture}
+\end{center}
+\step{Reaction at $D$ (whole truss)}
+\[
+\sum M_A=0:\quad N_D(36)-10(12)-12(24)=0\quad\Rightarrow\quad N_D=\SI{11.33}{kN}
+\]
+\step{Cut through $BC$, $CG$, $EG$ and keep the right-hand piece}
+$BC$ and $EG$ both have run 12, rise 5, length 13. Each moment point is chosen so two of the three unknowns pass through it.
+\begin{align*}
+\sum M_C=0:&\quad 11.33(12)-\tfrac{12}{13}F_{EG}(5)=0 &&\Rightarrow\; F_{EG}=\SI{29.5}{kN}\\
+\sum M_G=0:&\quad 11.33(24)-12(12)+\tfrac{5}{13}F_{BC}(12)=0 &&\Rightarrow\; F_{BC}=\SI{-27.7}{kN}\\
+\sum F_x=0:&\quad -\tfrac{12}{13}F_{BC}-F_{CG}-\tfrac{12}{13}F_{EG}=0 &&\Rightarrow\; F_{CG}=\SI{-1.60}{kN}
+\end{align*}
+Check: $\sum F_y=11.33-12+\tfrac{5}{13}(-27.73+29.47)=0$.
+\begin{finalanswer}$F_{BC}=\SI{27.7}{kN}$ (C),\qquad $F_{CG}=\SI{1.60}{kN}$ (C),\qquad $F_{EG}=\SI{29.5}{kN}$ (T)\end{finalanswer}
+\review{5/10}{\begin{itemize}
+\item The plan you described (find $N_D$, cut the middle, take several moments) is exactly right, and that's what the 5 points were for. No equations made it onto the page.
+\item It only takes four equations. Write the reaction equation first, even if you're short on time.
+\item In $\sum M_G$, slide $F_{BC}$ to joint $C$. Its horizontal part then passes through $G$, so only $\tfrac{5}{13}F_{BC}$ counts.
+\end{itemize}}
+
+% ---------------------------------------------------------
+\problem{2}{3}{30}{Draw the shear and moment diagram for the given system. Give the equations for both $V(x)$ and $M(x)$ in the region of $0\le x\le 9$ and report the locations and values of both the maximum and minimum internal bending moment. Set the distributed load as $w(x)=\SI{200}{N/m}$ and force as $F=\SI{1000}{N}$.}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[beam] (0,0) rectangle (9,0.22);
+  \pin{0}{0}\roller{9}{0}
+  \draw[thick] (0,1.1)--(3,1.1); \foreach \x in {0,0.5,...,3} \draw[-{Stealth[length=5pt]},thick] (\x,1.1)--(\x,0.25);
+  \node[above] at (1.5,1.1){$w(x)$};
+  \draw[load] (6,1.4)--(6,0.25) node[pos=0,right]{$F$};
+  \node[left] at (-0.35,0.1){$A$};\node[right] at (9.35,0.1){$B$};
+  \foreach \x in {0,3,6,9} \draw[ext] (\x,-0.55)--(\x,-1.05);
+  \foreach \a in {0,3,6} \draw[dim] (\a,-0.9)--(\a+3,-0.9) node[midway,below]{\SI{3}{m}};
+\end{tikzpicture}
+\end{center}
+\step{Reactions}
+\begin{align*}
+\sum M_A=0:&\quad N_B(9)-600(1.5)-1000(6)=0 &&\Rightarrow\; N_B=\SI{766.7}{N}\\
+\sum F_y=0:&\quad A_y+766.7-600-1000=0 &&\Rightarrow\; A_y=\SI{833.3}{N},\qquad A_x=0
+\end{align*}
+\step{Region 1: $0\le x\le 3$}
+$dV/dx=-200$ with $V(0)=A_y=833.3$, then $dM/dx=V$ with $M(0)=0$ at the pin:
+\begin{align*}
+V(x)&=833.3-200x\ \text{N}, & M(x)&=833.3x-100x^2\ \text{N}\cdot\text{m}\\
+V(3)&=\SI{233.3}{N}, & M(3)&=2500-900=\SI{1600}{N.m}
+\end{align*}
+\step{Region 2: $3\le x\le 6$}
+No load, so $V$ is constant and $M$ is a straight line starting from $M(3)=1600$:
+\begin{align*}
+V(x)&=\SI{233.3}{N}, & M(x)&=1600+233.3(x-3)=900+233.3x\ \text{N}\cdot\text{m}, & M(6)&=\SI{2300}{N.m}
+\end{align*}
+\step{Region 3: $6\le x\le 9$}
+$V$ drops by \SI{1000}{N} at the point load:
+\begin{align*}
+V(x)&=\SI{-766.7}{N}, & M(x)&=2300-766.7(x-6)=6900-766.7x\ \text{N}\cdot\text{m}, & M(9)&=0
+\end{align*}
+$M(9)=0$ at the roller confirms the work.
+\begin{center}
+\begin{tikzpicture}[x=1.1cm,y=1cm]
+  \begin{scope}[y=0.0016cm]
+    \fill[black!10] (0,0)--(0,833.3)--(3,233.3)--(6,233.3)--(6,0)--cycle; \fill[black!10] (6,0) rectangle (9,-766.7);
+    \draw[->] (0,-1000)--(0,1250) node[left]{$V$ (N)}; \draw[->] (0,0)--(9.7,0) node[right]{$x$ (m)};
+    \draw[very thick,color=react] (0,0)--(0,833.3)--(3,233.3)--(6,233.3)--(6,-766.7)--(9,-766.7)--(9,0);
+    \node[left] at (0,833.3){833};\node[left] at (0,0){0};\node[above] at (4.5,233.3){233};\node[below] at (7.5,-766.7){$-767$};
+    \node[above right,inner sep=1pt] at (0.9,680){slope $-200$};
+  \end{scope}
+  \begin{scope}[yshift=-5.1cm,y=0.0012cm]
+    \fill[black!10] (0,0)--plot[domain=0:3,samples=40] (\x,{833.33*\x-100*\x*\x})--(6,2300)--(9,0)--cycle;
+    \draw[->] (0,0)--(0,2850) node[left]{$M$ (N$\cdot$m)}; \draw[->] (0,0)--(9.7,0) node[right]{$x$ (m)};
+    \draw[very thick,color=react] plot[domain=0:3,samples=40] (\x,{833.33*\x-100*\x*\x})--(6,2300)--(9,0);
+    \draw[ext] (0,1600)--(3,1600) (0,2300)--(6,2300);
+    \node[left] at (0,1600){1600};\node[left] at (0,2300){2300};\node[left] at (0,0){0};
+    \node[above right] at (6,2280){max};\node[right] at (1.5,850){parabola};\node[below right] at (4.2,1830){line};\node[above right] at (7.5,1150){line};
+  \end{scope}
+  \foreach \x in {3,6,9} {\draw[ext] (\x,1.3)--(\x,-5.1); \node[below] at (\x,-5.1){\x};}
+\end{tikzpicture}
+\end{center}
+\begin{finalanswer}
+$V=\begin{cases}833.3-200x & 0\le x<3\\ 233.3 & 3\le x<6\\ -766.7 & 6<x\le9\end{cases}$\ N,\hfill
+$M=\begin{cases}833.3x-100x^2 & 0\le x\le3\\ 900+233.3x & 3\le x\le6\\ 6900-766.7x & 6\le x\le9\end{cases}$\ N$\cdot$m\\[6pt]
+$M_{max}=\SI{2300}{N.m}$ at $x=\SI{6}{m}$,\qquad $M_{min}=0$ at $x=0$ and $x=\SI{9}{m}$\end{finalanswer}
+\review{15/30}{\begin{itemize}
+\item The FBD, both reactions and the shear diagram were right. The moment diagram came out wrong because of one dropped constant.
+\item You wrote $V(x)=-200x$, but your own diagram starts at 833. It should be $V=833.3-200x$. Integrating your version gave $M=-100x^2$, so $M(3)=-900$ in place of $+1600$.
+\item Warning sign: your $V$ is positive from 0 to 6, so $M$ has to rise there. Yours went down. Your $M$ also didn't return to zero at $B$, and at an end pin or roller with no applied couple it must.
+\item The equations were needed in all three regions, along with the max and min values and where they occur.
+\end{itemize}}
+
+% =========================================================
+% EXAM 3
+% =========================================================
+\problem{3}{1}{10}{Determine the moment of inertia $I_x$ and the radius of gyration $k_x$ for the object shown.}
+\begin{center}
+\begin{tikzpicture}[x=0.75cm,y=1.35cm]
+  \fill[black!10] (0,0)--plot[domain=0:2,samples=60] ({\x*\x*\x},\x)--(8,0)--cycle;
+  \fill[react!35] (1.728,1.16) rectangle (8,1.26); \draw[react,thick] (1.728,1.16) rectangle (8,1.26);
+  \draw[very thick] (0,0)--plot[domain=0:2,samples=60] ({\x*\x*\x},\x)--(8,0)--cycle;
+  \draw[->] (0,0)--(0,2.6) node[left]{$y$}; \draw[->] (0,0)--(9.4,0) node[right]{$x$};
+  \draw[ext] (0,2)--(8,2); \node[left] at (0,2){\SI{2}{in}}; \node[below] at (8,0){\SI{8}{in}};
+  \node[above left] at (3.4,1.45){$y^3=x$};
+  \draw[dim] (1.728,0.85)--(8,0.85) node[midway,below]{$8-y^3$};
+  \draw[dim] (8.5,0)--(8.5,1.21) node[midway,right]{$y$}; \node[right,color=react] at (8.6,1.33){$dy$};
+\end{tikzpicture}
+\end{center}
+\step{Horizontal strip}
+Every point in the strip is the same distance $y$ from the $x$ axis. It runs from the curve $x=y^3$ to the edge $x=8$, so $dA=(8-y^3)\,dy$ with $0\le y\le2$.
+\begin{align*}
+A&=\int dA=\int_0^2(8-y^3)\,dy=\left[8y-\tfrac{y^4}{4}\right]_0^2=16-4=\SI{12}{in^2}\\
+I_x&=\int y^2\,dA=\int_0^2(8y^2-y^5)\,dy=\left[\tfrac{8y^3}{3}-\tfrac{y^6}{6}\right]_0^2=21.33-10.67=\SI{10.67}{in^4}\\
+k_x&=\sqrt{\frac{I_x}{A}}=\sqrt{\frac{10.67}{12}}=\SI{0.943}{in}
+\end{align*}
+\step{Same thing as a double integral}
+\[
+I_x=\int_0^8\!\!\int_0^{x^{1/3}}y^2\,dy\,dx=\int_0^8\frac{x}{3}\,dx=\frac{64}{6}=\SI{10.67}{in^4}
+\]
+\begin{finalanswer}$I_x=\SI{10.7}{in^4},\qquad k_x=\SI{0.943}{in}$\end{finalanswer}
+\review{3/10}{\begin{itemize}
+\item You found the centroid. Centroid uses $\int y\,dA$, and moment of inertia uses $\int y^2\,dA$. The formula $I=\int r^2\,dA$ is on the equation sheet, with $r$ the distance to the axis you're asked about.
+\item The $y$ limits went from $x^{1/3}$ to 2, which is the empty area above the curve. The shaded part runs from 0 up to $x^{1/3}$. That's why you got $A=4$ and not 12 (the two add to the full $8\times2=16$).
+\item $k_x=\sqrt{I_x/A}$ is \emph{not} on the equation sheet, so it's worth adding to your calculator notes.
+\end{itemize}}
+
+% ---------------------------------------------------------
+\problem{3}{2}{15}{Determine the location $(\bar x,\bar y)$ of the centroid $C$ of the object.}
+\begin{center}
+\begin{tikzpicture}[x=0.062cm,y=0.062cm]
+  \filldraw[fill=black!10,very thick] (0,0)--(30,0) arc[start angle=180,end angle=0,radius=20]--(100,0)--(70,70)--(30,70)--(0,40)--cycle;
+  \draw[ext] (0,40)--(0,70)--(30,70) (70,70)--(100,70)--(100,0);
+  \draw[->] (0,0)--(0,90) node[left]{$y$}; \draw[->] (0,0)--(122,0) node[right]{$x$};
+  \node at (9,61){$A_1$};\node at (91,48){$A_2$};\node at (43,7){$A_3$};
+  \draw[-{Stealth[length=4pt]}] (50,0)--++(60:20); \node[right,inner sep=0pt] at (54.5,6){\scriptsize\SI{20}{mm}};
+  \fill[react] (45.07,33.6) circle (2pt) node[above right]{$C$};
+  \draw[dim] (0,78)--(30,78) node[midway,above]{\SI{30}{mm}};\draw[dim] (30,78)--(70,78) node[midway,above]{\SI{40}{mm}};
+  \draw[ext] (30,70)--(30,80) (70,70)--(70,80);
+  \draw[dim] (-8,0)--(-8,40) node[midway,left]{\SI{40}{mm}};\draw[dim] (-8,40)--(-8,70) node[midway,left]{\SI{30}{mm}};
+  \draw[ext] (-10,40)--(0,40) (-10,70)--(0,70) (-10,0)--(0,0);
+  \draw[dim] (0,-8)--(30,-8) node[midway,below]{\SI{30}{mm}};\draw[dim] (70,-8)--(100,-8) node[midway,below]{\SI{30}{mm}};
+  \draw[ext] (0,0)--(0,-10) (30,0)--(30,-10) (70,0)--(70,-10) (100,0)--(100,-10);
+\end{tikzpicture}
+\end{center}
+\step{Full rectangle minus three cutouts}
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Piece & $A$ (mm$^2$) & $\tilde x$ (mm) & $\tilde y$ (mm) & $\tilde xA$ (mm$^3$) & $\tilde yA$ (mm$^3$)\\\midrule
+Rectangle, $100\times70$ & 7000 & 50 & 35 & 350\,000 & 245\,000\\
+$A_1$, triangle $30\times30$ & $-450$ & 10 & 60 & $-4500$ & $-27\,000$\\
+$A_2$, triangle $30\times70$ & $-1050$ & 90 & 46.67 & $-94\,500$ & $-49\,000$\\
+$A_3$, semicircle $r=20$ & $-628.3$ & 50 & 8.488 & $-31\,416$ & $-5333$\\\midrule
+Sum & 4871.7 & & & 219\,584 & 163\,667\\\bottomrule
+\end{tabular}\end{center}
+Triangles: centroid is $\tfrac13$ of the way from the right-angle corner. Semicircle: $\tilde y=\dfrac{4r}{3\pi}=\SI{8.488}{mm}$.
+\begin{align*}
+\bar x&=\frac{\sum\tilde xA}{\sum A}=\frac{219\,584}{4871.7}=\SI{45.1}{mm}, &
+\bar y&=\frac{\sum\tilde yA}{\sum A}=\frac{163\,667}{4871.7}=\SI{33.6}{mm}
+\end{align*}
+\begin{finalanswer}$(\bar x,\bar y)=(\SI{45.1}{mm},\ \SI{33.6}{mm})$\end{finalanswer}
+\review{15/15}{Correct. Use this same method on the final. Round to three significant figures (45.1, 33.6), and lay it out as a table so a sign error is easy to spot.}
+
+% ---------------------------------------------------------
+\problem{3}{3}{15}{The horizontal force $F$ acts on the box at a height $h_1$ above the surface. The center of gravity of the box is at $G$ and has a weight $W$. If you wish to slide the box across the floor by pushing at $h_1=\SI{4}{ft}$, what is the maximum coefficient of friction $\mu_s$ that allows slip without the box tipping? Assume $\ell=\SI{0.5}{ft}$, $h_2=\SI{5}{ft}$, and $h_3=\SI{1}{ft}$.}
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\centering\figtitle{Given}\par
+\begin{tikzpicture}[x=1cm,y=0.72cm]
+  \ground{0}{0}{2.4}
+  \draw[very thick] (-0.9,0) rectangle (0.9,6);
+  \fill (0,5) circle (2pt) node[below left]{$G$};
+  \draw[load] (-2.3,4)--(-0.95,4) node[pos=0,left]{$F$};
+  \draw[dim] (-1.6,0)--(-1.6,3.9) node[midway,left]{$h_1$};
+  \draw[dim] (1.6,0)--(1.6,5) node[midway,right]{$h_2$};\draw[dim] (1.6,5)--(1.6,6) node[midway,right]{$h_3$};
+  \draw[ext] (0,5)--(1.8,5) (0.9,6)--(1.8,6) (0,5)--(0,6.7) (-0.9,6)--(-0.9,6.7) (0.9,6)--(0.9,6.7);
+  \draw[dim] (-0.9,6.5)--(0,6.5) node[midway,above]{$\ell$};\draw[dim] (0,6.5)--(0.9,6.5) node[midway,above]{$\ell$};
+\end{tikzpicture}\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering\figtitle{Free-body diagram, about to tip}\par
+\begin{tikzpicture}[x=1cm,y=0.72cm]
+  \draw[very thick] (-0.9,0) rectangle (0.9,6);
+  \draw[load] (0,5)--(0,3.3) node[left]{$W$}; \fill (0,5) circle (2pt) node[above]{$G$};
+  \draw[load] (-2.3,4)--(-0.95,4) node[pos=0,left]{$F$};
+  \draw[rxn] (0.9,-1.5)--(0.9,-0.05) node[pos=0,right]{$N$};
+  \draw[rxn] (2.2,0)--(0.95,0) node[pos=0,right]{$F_f$};
+  \fill (0.9,0) circle (2pt) node[above right]{$O$};
+  \draw[dim] (-1.6,0)--(-1.6,3.9) node[midway,left]{\SI{4}{ft}}; \draw[ext] (-1.8,0)--(-0.9,0);
+  \draw[dim] (0,2.4)--(0.9,2.4) node[midway,below]{\footnotesize\SI{0.5}{ft}}; \draw[ext] (0,3.3)--(0,2.2);
+\end{tikzpicture}\end{minipage}
+\end{center}
+\step{Tipping: $N$ has moved to the corner $O$}
+\[
+\sum M_O=0:\quad W\ell-Fh_1=0\quad\Rightarrow\quad F_{tip}=\frac{W\ell}{h_1}=\frac{0.5}{4}W=0.125W
+\]
+\step{Slipping: friction is at its limit}
+\begin{align*}
+\sum F_y=0:&\quad N=W\\
+\sum F_x=0:&\quad F_{slip}=F_f=\mu_sN=\mu_sW
+\end{align*}
+\step{Slip has to come first}
+\[
+F_{slip}\le F_{tip}\quad\Rightarrow\quad \mu_sW\le0.125W\quad\Rightarrow\quad\mu_s\le\frac{\ell}{h_1}=0.125
+\]
+\begin{finalanswer}$\mu_{s,max}=0.125$\end{finalanswer}
+\review{15/15}{Correct, with a clean setup: tipping case, slipping case, then combine. Note that $h_2$ and $h_3$ never enter. The height of $G$ doesn't matter because $W$ is vertical.}
+
+% ---------------------------------------------------------
+\problem{3}{4}{10}{The uniform beam $AB$ has a mass of \SI{10}{kg}. The cable supporting it passes over a smooth pulley at $C$ and a fixed rod at $D$ with $\mu_s=0.25$. Assuming $C$ and $D$ are at the same height, determine the maximum distance $x$ that the \SI{100}{N} force can be placed without any slip occurring.}
+\begin{center}
+\begin{minipage}[t]{0.5\linewidth}\centering\figtitle{Given}\par
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[beam] (0,0) rectangle (5,0.16);
+  \draw[thick] (0.2,2.6) circle (0.2); \fill (0.2,2.6) circle (1.3pt);
+  \draw[thick] (0.2,2.6)--(-0.25,3.05); \draw[thick] (-0.55,2.8)--(0.05,3.4); \foreach \t in {0,0.15,...,0.6} \draw[thin] (-0.55+\t,2.8+\t)--++(-0.2,0.08);
+  \fill (4.8,2.6) circle (0.2);
+  \draw[thick] (0,0.16)--(0,2.6) arc[start angle=180,end angle=90,radius=0.2]--(4.8,2.8) arc[start angle=90,end angle=0,radius=0.2]--(5,0.16);
+  \draw[load] (1.5,1.3)--(1.5,0.2) node[pos=0,above]{\SI{100}{N}};
+  \draw[-{Stealth[length=5pt]},thick] (0.1,0.7)--(1.4,0.7) node[midway,above]{$x$};
+  \node[left] at (0,0){$A$};\node[right] at (5,0){$B$};\node[below right] at (0.3,2.6){$C$};\node[below left] at (4.6,2.6){$D$};
+  \draw[dim] (0,-0.4)--(5,-0.4) node[midway,below]{\SI{1}{m}};
+\end{tikzpicture}\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering\figtitle{Free-body diagram of the beam}\par
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \path (0,2.9);
+  \draw[beam] (0,0) rectangle (5,0.16);
+  \draw[rxn] (0,0.16)--(0,1.5) node[above]{$T_A$}; \draw[rxn] (5,0.16)--(5,2) node[above]{$T_B$};
+  \draw[load] (3.46,1.35)--(3.46,0.2) node[pos=0,above]{\SI{100}{N}};
+  \draw[load] (2.5,0)--(2.5,-1.1) node[right]{\SI{98.1}{N}};
+  \draw[dim] (0,-0.5)--(2.5,-0.5) node[midway,below]{\SI{0.5}{m}};
+  \draw[dim] (0,0.65)--(3.46,0.65) node[midway,above]{$x$};
+  \node[left] at (0,0){$A$};\node[right] at (5,0){$B$};
+\end{tikzpicture}\end{minipage}
+\end{center}
+\step{Belt friction at $D$}
+Moving the load right raises $T_B$, so the cable is about to slip toward $B$ and $T_B$ is the larger tension. $C$ is smooth, so $T_A$ carries straight over to $D$. The cable wraps a quarter turn, $\beta=\pi/2$.
+\[
+T_B=T_Ae^{\mu_s\beta}=T_Ae^{0.25(\pi/2)}=1.481\,T_A
+\]
+\step{Equilibrium of the beam}
+$W=(\SI{10}{kg})(\SI{9.81}{m/s^2})=\SI{98.1}{N}$ at the midpoint.
+\begin{align*}
+\sum F_y=0:&\quad T_A+1.481\,T_A=100+98.1 &&\Rightarrow\; T_A=\SI{79.8}{N},\quad T_B=\SI{118.3}{N}\\
+\sum M_A=0:&\quad T_B(1)-98.1(0.5)-100x=0 &&\Rightarrow\; x=\frac{118.3-49.05}{100}=\SI{0.692}{m}
+\end{align*}
+\begin{finalanswer}$x_{max}=\SI{0.692}{m}$ from $A$\end{finalanswer}
+\review{3/10}{\begin{itemize}
+\item The belt friction part was right, including $\beta=\pi/2$ and which side is larger.
+\item You then set $x=T_1/T_2=0.675$. A ratio of tensions has no units, so it can't be a distance. Landing near 0.692 was a coincidence.
+\item Belt friction gives one equation, but there are three unknowns ($T_A$, $T_B$, $x$). The other two come from $\sum F_y$ and $\sum M_A$ on the beam.
+\end{itemize}}
+
+\end{document}
